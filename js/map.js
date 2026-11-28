@@ -218,7 +218,7 @@
   DEF_NAVE2.solids = [{ x0: 830, y0: 56, x1: 950, y1: 78 }];
   DEF_NAVE2.props = [
     { id: 'comedor-mesa', x: 835, y: 255, w: 88 }, { id: 'comedor-mesa', x: 985, y: 255, w: 88 },
-    { id: 'comedor-maquina', x: 1002, y: 112, w: 42 },
+    { id: 'comedor2-maquina', x: 1001, y: 112, w: 34 },   // expendedora de frente (28-11; la vieja estaba en diagonal)
     { id: 'comedor-planta', x: 778, y: 94, w: 34 }, { id: 'comedor-planta', x: 1043, y: 284, w: 30 },
     { id: 'comedor-papelera', x: 781, y: 284, w: 24 },
     { id: 'enfermeria3-cama', x: 522, y: 150, w: 30 }, { id: 'enfermeria3-cama', x: 578, y: 150, w: 30 },   // camas de cabecera contra la pared de arriba, separadas (R1b, 28-11)
@@ -243,7 +243,7 @@
   DEF_NAVE2.stations.forEach(function (st) {
     if (st.id === 'm1') { st.x = 468; st.y = 192; st.tex = 'enfermeria3-escaner'; st.tw = 50; st.dy = 15; st.floor = true; }   // escáner redondo en el suelo
     // Comedor (28-11, idea de la hija): el botón de emergencia pasa a ser una tercera mesa (la de reuniones, con un teléfono de conferencias)
-    if (st.id === 's1') { st.x = 814; st.y = 98; st.tex = 'tarea-wires'; st.tw = 32; st.dy = -22; }    // caja de cables: colgada en la pared de arriba (nunca en el suelo)
+    if (st.id === 's1') { st.x = 814; st.y = 98; st.tex = 'comedor2-cables'; st.tw = 28; st.dy = -22; }    // caja de cables: colgada en la pared de arriba (nunca en el suelo)
     if (st.id === 's2') { st.x = 1040; st.y = 98; st.tex = 'tarea-clean'; st.tw = 28; st.dy = -22; }   // ventana sucia: en la pared de arriba (antes en el suelo)
     if (st.id === 'em') { st.y = 135; st.tex = 'comedor-reunion'; st.tw = 88; st.dy = 15; }
     if (st.id === 'm2') { st.x = 462; st.y = 104; st.tex = 'enfermeria3-botiquin'; st.tw = 22; st.dy = -14; }                  // botiquín de pared (tarea «botiquín»)

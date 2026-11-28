@@ -54,7 +54,7 @@
   Object.keys(TASK_W).forEach(function (n) { if (n !== 'upload') tex('tarea-' + n, 'img/mapas/tarea-' + n + '.webp?v=1', -1); });
   ['reactor2-tanques', 'reactor2-refrigerador', 'motores2-medidores', 'motores2-deposito', 'enfermeria2-cama', 'enfermeria2-armario',
    'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario', 'enfermeria3-escaner', 'enfermeria3-botiquin', 'enfermeria3-gotero', 'enfermeria3-carrito', 'enfermeria3-papelera', 'enfermeria3-silla',
-   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion', 'comedor2-maquina', 'comedor2-cables'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -69,9 +69,11 @@
   // En el código, los muebles del Comedor se llaman 'cafe-*'; en las imágenes y en MAP.props, 'comedor-*'
   function propTex(id) { return id.replace(/^comedor-/, 'cafe-'); }
   function inPropList(texId) { for (var i = 0; i < MAP.props.length; i++) if (propTex(MAP.props[i].id) === texId) return true; return false; }   // en la Nave (pruebas) los muebles salen de MAP.props (js/map.js), no de las llamadas fijas
+  // Piezas viejas sustituidas por otras nuevas en la lista de muebles (no se pintan con las llamadas fijas)
+  var REPLACED = { 'cafe-maquina': 'comedor2-maquina' };
   function drawProp(c, id, x, y, w, shadowOn) {
     var T = TEX[id]; if (!T || !T.ok) return false;
-    if (!FROM_LIST && MAP.props && MAP.props.length && inPropList(id)) return true;
+    if (!FROM_LIST && MAP.props && MAP.props.length && (inPropList(id) || (REPLACED[id] && inPropList(REPLACED[id])))) return true;
     var h = w * T.img.height / T.img.width;
     if (PROP_SHADOWS && shadowOn !== false && T.sh) {
       // sombra de apoyo: la silueta del objeto aplastada justo debajo de su base (luz desde arriba, como en Among Us)

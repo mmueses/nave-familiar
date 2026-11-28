@@ -53,6 +53,8 @@ AJUSTES = {
     'enfermeria3-gel': {'forma': 'caja', 'fondo': 0.05},
     'enfermeria3-cortina': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.08, 1.0, 1.0]}]},   # cortina vista desde arriba: franja entera
     'enfermeria3-gotero': {'forma': 'elipse', 'fondo': 0.45},   # pie en estrella
+    'comedor2-cables': {'forma': 'caja', 'fondo': 0.05},   # caja de cables colgada en la pared de arriba
+    'comedor2-maquina': {'forma': 'caja', 'fondo': 0.35},   # expendedora de frente
     'enfermeria3-cama': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.04, 1.0, 1.0]}]},   # cama vista desde arriba (R1b): pisa el suelo entera
 }
 def perfil(m, W, H):

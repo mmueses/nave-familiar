@@ -276,6 +276,36 @@
    }
   ]
  },
+ "comedor2-cables": {
+  "ancho": 310,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.97,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "comedor2-maquina": {
+  "ancho": 265,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.819,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
  "enfermeria-armario": {
   "ancho": 186,
   "alto": 256,
