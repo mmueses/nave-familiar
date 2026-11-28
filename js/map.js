@@ -228,7 +228,7 @@
     { id: 'enfermeria3-monitor', x: 522, y: 76, w: 22 }, { id: 'enfermeria3-monitor', x: 578, y: 76, w: 22 },
     { id: 'enfermeria3-cortina', x: 550, y: 150, w: 10 }, { id: 'enfermeria3-cortina', x: 604, y: 150, w: 10 },
     { id: 'enfermeria3-gotero', x: 498, y: 122, w: 12 }, { id: 'enfermeria3-carrito', x: 434, y: 150, w: 22 },
-    { id: 'enfermeria3-silla', x: 432, y: 200, w: 14 }, { id: 'enfermeria3-papelera', x: 548, y: 236, w: 15 },
+    { id: 'enfermeria3-papelera', x: 548, y: 236, w: 21 },   // papelera de residuos, más grande (la silla se quitó: no gustó)
     { id: 'motores2-medidores', x: 404, y: 356, w: 44 }, { id: 'motores2-deposito', x: 318, y: 510, w: 20 },
     { id: 'motores-turbina', x: 344, y: 566, w: 70 },
     { id: 'reactor2-tanques', x: 140, y: 384, w: 44 }, { id: 'reactor2-refrigerador', x: 214, y: 544, w: 24 },
