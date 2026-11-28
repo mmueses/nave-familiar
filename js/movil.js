@@ -21,6 +21,21 @@
     }
     return 0;
   }
+  // Animación del escáner (como en Among Us): anillos verdes que suben y bajan y una línea que recorre al personaje
+  function scanFx(c, x, y, t) {
+    var k = CS(), fy = y + 17 * k, h = 52 * k, w = 20 * k;
+    var p = (Math.sin(t * 3) + 1) / 2, ly = fy - p * h;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = 'rgba(80,255,140,0.10)'; c.beginPath(); c.ellipse(x, fy - h / 2, w * 1.25, h * 0.6, 0, 0, Math.PI * 2); c.fill();
+    for (var i = 0; i < 2; i++) {
+      var q = (t * 0.8 + i / 2) % 1, ry = fy - q * h;
+      c.strokeStyle = 'rgba(90,255,150,' + (0.7 * (1 - q)) + ')'; c.lineWidth = 2.5 * k;
+      c.beginPath(); c.ellipse(x, ry, w * 1.1, 5 * k, 0, 0, Math.PI * 2); c.stroke();
+    }
+    c.fillStyle = 'rgba(140,255,180,0.85)'; c.fillRect(x - w, ly - 1.5 * k, w * 2, 3 * k);
+    c.restore();
+  }
   // Congelado en (b[0], b[1]) con el tamaño de los personajes del mapa (crece desde su punto, como los personajes)
   function frozenAt(c, b, time) {
     var k = CS();
@@ -633,9 +648,11 @@
       if (o.me) {
         if (s.me.vent) return;
         DRAW.character(ctx, me.x, me.y - lift(me.x, me.y), hexOf(s.me.c), { scale: CS(), name: s.me.n, ghost: s.me.ghost, walk: me.walk, dir: me.dir, nameColor: '#ffe66b', look: s.me.k, t: time });
+        if (s.me.scan) scanFx(ctx, me.x, me.y - lift(me.x, me.y), time);
       } else {
         var p = o.p;
         DRAW.character(ctx, o.d.x, o.d.y - lift(o.d.x, o.d.y), hexOf(p[2]), { scale: CS(), name: p[3], ghost: !!p[4], walk: o.d.walk, dir: o.d.dir, nameColor: '#fff', look: p[6], t: time });
+        if (p[7]) scanFx(ctx, o.d.x, o.d.y - lift(o.d.x, o.d.y), time);
       }
     });
     // Sombra: lo que no ves queda oscuro; las paredes tapan la vista

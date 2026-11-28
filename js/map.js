@@ -243,11 +243,17 @@
   DEF_NAVE2.stations.forEach(function (st) {
     if (st.id === 'm1') { st.x = 468; st.y = 192; st.tex = 'enfermeria3-escaner'; st.tw = 50; st.dy = 15; st.floor = true; }   // escáner redondo en el suelo
     // Comedor (28-11, idea de la hija): el botón de emergencia pasa a ser una tercera mesa (la de reuniones, con un teléfono de conferencias)
+    if (st.id === 's1') { st.x = 814; st.y = 98; st.tex = 'tarea-wires'; st.tw = 32; st.dy = -22; }    // caja de cables: colgada en la pared de arriba (nunca en el suelo)
     if (st.id === 's2') { st.x = 1040; st.y = 98; st.tex = 'tarea-clean'; st.tw = 28; st.dy = -22; }   // ventana sucia: en la pared de arriba (antes en el suelo)
     if (st.id === 'em') { st.y = 135; st.tex = 'comedor-reunion'; st.tw = 88; st.dy = 15; }
     if (st.id === 'm2') { st.x = 462; st.y = 104; st.tex = 'enfermeria3-botiquin'; st.tw = 22; st.dy = -14; }                  // botiquín de pared (tarea «botiquín»)
   });
-  DEF_NAVE2.vents.forEach(function (v) { if (v.id === 'vM') { v.x = 590; v.y = 210; } });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
+  DEF_NAVE2.vents.forEach(function (v) {
+    if (v.id === 'vM') { v.x = 590; v.y = 210; }   // Enfermería: abajo a la derecha (sitio definitivo, 28-11)
+    if (v.id === 'c1') { v.x = 1042; v.y = 106; }  // Comedor: arriba a la derecha, junto a la expendedora (28-11)
+    if (v.id === 'vA') v.y = 336;   // un poco más arriba: con los pies dentro de la sala no se podía pisar
+    if (v.id === 'vSt') v.y = 776;
+  });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
 
   var MAP = {};
   var DEFS = { nave: DEF_NAVE, nave2: DEF_NAVE2, abisal: DEF_ABISAL };
@@ -288,8 +294,11 @@
   // Un personaje (radio r) cabe si sus 4 esquinas están dentro de alguna zona transitable.
   MAP.walkable = function (x, y, r, ignoreProps) {
     r = (r || 10) * (MAP.charScale || 1);   // los personajes pueden ser más grandes en algunos mapas
+    // En mapas con muebles (Nave (pruebas)), por abajo choca el borde de los pies: así nadie pisa la pared de abajo
+    // ni tapa lo que está pegado a ella (28-11).
+    var yb = (MAP.props && MAP.props.length) ? y + (FEET_DY + FEET_RY) * (MAP.charScale || 1) : y + r;
     return MAP.inRect(x - r, y - r) && MAP.inRect(x + r, y - r) &&
-           MAP.inRect(x - r, y + r) && MAP.inRect(x + r, y + r) && (ignoreProps || !MAP.hitsProp(x, y));
+           MAP.inRect(x - r, yb) && MAP.inRect(x + r, yb) && (ignoreProps || !MAP.hitsProp(x, y));
   };
   // Punto transitable más cercano (busca en anillos). Para no quedarse dentro de un mueble.
   MAP.nearestWalkable = function (x, y, r) {

@@ -450,7 +450,14 @@
     if (s.type === 'emergency') { p.meetingsLeft--; this.startMeeting('button', p.id, null); return; }
     p.busy = s.id;
     p.input = { x: 0, y: 0 };
+    this.onFloorStation(p, s);
   };
+  // Máquina pegada al suelo (escáner de la Enfermería): el que la usa se sube al centro, como en Among Us
+  G.onFloorStation = function (p, s) {
+    if (!s || !s.floor) return;
+    p.x = s.x; p.y = s.y - 17 * (MAP.charScale || 1) + 2;
+  };
+  G.scanning = function (p) { var s = p.busy && MAP.station(p.busy); return s && s.floor ? 1 : 0; };
   G.taskDone = function (pid, sid) {
     var p = this.players[pid];
     if (!p || p.busy !== sid) return;
@@ -973,6 +980,7 @@
       var s = MAP.station(sid);
       if (s && dist(p, s) <= CFG.useRange && this.stationUsable(p, s)) {
         p.busy = s.id;
+        this.onFloorStation(p, s);
         ai.busyUntil = this.now + (then === 'fix' ? rnd(2, 3.5) : rnd(this.bp().task[0], this.bp().task[1]));
         return;
       }
@@ -1048,6 +1056,7 @@
       var ghost = this.isGhost(p);
       s.me.x = Math.round(p.x); s.me.y = Math.round(p.y);
       s.me.busy = p.busy;
+      s.me.scan = this.scanning(p);
       s.me.vent = p.vent;
       s.vr = vr;
       s.dark = this.lightsOut ? 1 : 0;
@@ -1060,7 +1069,7 @@
         if (og && (!ghost || o.ejected)) return;
         if (!og && !o.alive) return;
         if (!self.sees(p, o, 25)) return;
-        s.ps.push([Math.round(o.x), Math.round(o.y), o.color, o.name, og ? 1 : 0, (p.role === 'imp' && o.role === 'imp') ? 1 : 0, o.look || null]);
+        s.ps.push([Math.round(o.x), Math.round(o.y), o.color, o.name, og ? 1 : 0, (p.role === 'imp' && o.role === 'imp') ? 1 : 0, o.look || null, self.scanning(o)]);
       });
       s.bd = [];
       this.bodies.forEach(function (b) { if (self.sees(p, b, 25)) s.bd.push([Math.round(b.x), Math.round(b.y), self.players[b.id].color, self.players[b.id].look || null]); });

@@ -393,7 +393,7 @@
       c.strokeStyle = r.id === 'lab' ? '#bcc4d4' : '#7fb2ab'; c.lineWidth = 1.2;
       for (i = r.x; i < r.x + r.w; i += 22) { c.beginPath(); c.moveTo(i, r.y); c.lineTo(i, r.y + r.h); c.stroke(); }
       for (j = r.y; j < r.y + r.h; j += 22) { c.beginPath(); c.moveTo(r.x, j); c.lineTo(r.x + r.w, j); c.stroke(); }
-      if (r.id === 'medbay') { c.fillStyle = 'rgba(229,72,77,0.55)'; c.fillRect(r.x + 18, r.y + 125, 30, 10); c.fillRect(r.x + 28, r.y + 115, 10, 30); }
+      if (r.id === 'medbay' && !(MAP.props && MAP.props.length)) { c.fillStyle = 'rgba(229,72,77,0.55)'; c.fillRect(r.x + 18, r.y + 125, 30, 10); c.fillRect(r.x + 28, r.y + 115, 10, 30); }
       else { c.fillStyle = 'rgba(48,164,108,0.25)'; for (i = 0; i < 6; i++) c.fillRect(r.x + 10 + i * 40, r.y + r.h - 14, 24, 6); }
     } else if (r.id === 'green') {
       for (i = 0; i < 260; i++) { x = r.x + rand(i) * r.w; y = r.y + rand(i + 50) * r.h; c.strokeStyle = rand(i + 9) > 0.5 ? '#5fa84a' : '#3e7a2e'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1.5, y - 4); c.stroke(); }
@@ -717,11 +717,13 @@
     if (!hasProps(CAFE_PROPS)) for (i = 0; i < 3; i++) circ(c, r.x + 236 + i * 6, r.y + 44, 2, Math.floor(t * 2 + i) % 3 ? ['#ff6b6b', '#ffe66b', '#57e389'][i] : '#333');
     // Enfermería: monitor de corazón
     r = R('medbay');
+    if (!(MAP.props && MAP.props.length)) {   // en la Nave (pruebas) la Enfermería tiene monitores y escáner de verdad (28-11)
     box(c, r.x + 95, r.y + 4, 50, 28, '#10241f', 4, { lw: 1.6 });
     c.strokeStyle = '#57e389'; c.lineWidth = 1.6; c.beginPath();
     for (i = 0; i <= 44; i++) { var xx = r.x + 98 + i, pp = ((i / 44) + t * 0.8) % 1, yy = r.y + 18; if (pp > 0.45 && pp < 0.5) yy -= 10; else if (pp >= 0.5 && pp < 0.53) yy += 6; if (i === 0) c.moveTo(xx, yy); else c.lineTo(xx, yy); }
     c.stroke();
     c.strokeStyle = 'rgba(80,230,255,' + (0.4 + 0.3 * Math.sin(t * 3)) + ')'; c.lineWidth = 3; circ(c, r.x + 35, r.y + 35, 27); c.stroke();
+    }
     // Invernadero: mariposas
     r = R('green');
     for (i = 0; i < 3; i++) {
