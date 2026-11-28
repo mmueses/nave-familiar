@@ -711,9 +711,9 @@
     return out;
   }
 
-  // Ventanas del Comedor: hueco con espacio y tres capas de estrellas (las de delante, más rápidas), y el marco encima.
+  // Ventanas del Comedor: hueco con espacio y tres capas de estrellas (las de delante, más rápidas), y el marco encima. Sin planetas.
   // Vidrio del marco (fracciones de la imagen nave-comedor2-ventana.webp): x 0.07–0.93, y 0.13–0.85.
-  var CAFE_WIN = [842, 968, 1040], CAFE_WIN_W = 32;
+  var CAFE_WIN = [845, 972, 1038], CAFE_WIN_W = 42;
   function cafeWindows(c, t, r) {
     var T = TEX['comedor2-ventana'], w = CAFE_WIN_W, h = w * T.img.height / T.img.width, F = MAP.wallFace;
     CAFE_WIN.forEach(function (cx, n) {
@@ -724,17 +724,12 @@
       var g = c.createLinearGradient(0, gy, 0, gy + gh); g.addColorStop(0, '#0b0f2e'); g.addColorStop(1, '#1d1140'); c.fillStyle = g; c.fillRect(gx, gy, gw, gh);
       for (var L = 0; L < 3; L++) {
         var sp = [2.5, 5, 9][L], sz = [0.6, 0.9, 1.3][L], al = [0.45, 0.7, 1][L];
-        for (var i = 0; i < 9; i++) {
+        for (var i = 0; i < 11; i++) {
           var sx = rand(n * 97 + L * 31 + i) * 200, sy = rand(n * 53 + L * 17 + i * 7) * gh;
           var px = gx + gw - ((sx + t * sp) % (gw + 4)) + 2;
           c.fillStyle = 'rgba(255,255,255,' + (al * (0.75 + 0.25 * Math.sin(t * 3 + i + L))) + ')';
           c.fillRect(px, gy + sy, sz, sz);
         }
-      }
-      if (n === 1) {   // un planeta lejano que cruza muy despacio por la ventana del centro
-        var pxp = gx + gw + 6 - ((t * 1.2) % (gw + 12));
-        c.fillStyle = '#c98be8'; c.beginPath(); c.arc(pxp, gy + gh * 0.55, gh * 0.22, 0, Math.PI * 2); c.fill();
-        c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(pxp - gh * 0.06, gy + gh * 0.48, gh * 0.08, 0, Math.PI * 2); c.fill();
       }
       c.restore();
       c.drawImage(T.img, x0, y0, w, h);
