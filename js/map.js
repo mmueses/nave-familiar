@@ -210,6 +210,8 @@
   var DEF_NAVE2 = JSON.parse(JSON.stringify(DEF_NAVE));
   DEF_NAVE2.id = 'nave2';
   DEF_NAVE2.name = 'map.nave2';
+  // Personajes un 25 % más grandes en la Nave (pruebas) (28-11, elegido por el usuario): dibujo, pies y choques
+  DEF_NAVE2.charScale = 1.25;
   // Muebles de la Nave (pruebas): posición de su base (x, y) en coordenadas base y ancho w. Una sola lista:
   // de aquí salen el dibujo (js/nave.js) y los choques (HUELLAS, de js/huellas.js).
   // Cosas dibujadas con código que también chocan (rectángulos en coordenadas base): la barra del Comedor
@@ -267,7 +269,7 @@
   };
   // Un personaje (radio r) cabe si sus 4 esquinas están dentro de alguna zona transitable.
   MAP.walkable = function (x, y, r, ignoreProps) {
-    r = r || 10;
+    r = (r || 10) * (MAP.charScale || 1);   // los personajes pueden ser más grandes en algunos mapas
     return MAP.inRect(x - r, y - r) && MAP.inRect(x + r, y - r) &&
            MAP.inRect(x - r, y + r) && MAP.inRect(x + r, y + r) && (ignoreProps || !MAP.hitsProp(x, y));
   };
@@ -517,14 +519,15 @@
     t = t < 0 ? 0 : t > 1 ? 1 : t;
     var qx = ax + t * dx - px, qy = ay + t * dy - py; return qx * qx + qy * qy;
   }
-  function feetHit(o, x, fy) {
-    var S = FEET_RX / FEET_RY, R = FEET_RX, R2 = R * R;
+  function feetHit(o, x, fy, cs) {
+    cs = cs || 1;
+    var S = FEET_RX / FEET_RY, R = FEET_RX * cs, R2 = R * R;
     if (o.t === 'r') {
       var cx = Math.max(o.x0, Math.min(x, o.x1)), cy = Math.max(o.y0, Math.min(fy, o.y1));
       var dx = x - cx, dy = (fy - cy) * S; return dx * dx + dy * dy <= R2;
     }
     if (o.t === 'e') {   // óvalo agrandado con los pies (aproximación muy buena para óvalos)
-      var u = (x - o.cx) / (o.rx + FEET_RX), v = (fy - o.cy) / (o.ry + FEET_RY); return u * u + v * v <= 1;
+      var u = (x - o.cx) / (o.rx + R), v = (fy - o.cy) / (o.ry + FEET_RY * cs); return u * u + v * v <= 1;
     }
     if (inShape(o, x, fy)) return true;
     var P = o.pts;
@@ -535,11 +538,11 @@
   }
   MAP.hitsProp = function (x, y) {
     var O = MAP.obstacles; if (!O || !O.length) return false;
-    var fy = y + FEET_DY;
+    var cs = MAP.charScale || 1, fy = y + FEET_DY * cs, RX = FEET_RX * cs, RY = FEET_RY * cs;
     for (var i = 0; i < O.length; i++) {
       var o = O[i];
-      if (x + FEET_RX < o.bx0 || x - FEET_RX > o.bx1 || fy + FEET_RY < o.by0 || fy - FEET_RY > o.by1) continue;
-      if (feetHit(o, x, fy)) return true;
+      if (x + RX < o.bx0 || x - RX > o.bx1 || fy + RY < o.by0 || fy - RY > o.by1) continue;
+      if (feetHit(o, x, fy, cs)) return true;
     }
     return false;
   };
@@ -549,6 +552,7 @@
     var d = DEFS[id] || DEF_NAVE;
     if (MAP.id === d.id) return false;
     MAP.scale = SCALE[d.id] || 1;
+    MAP.charScale = d.charScale || 1;
     MAP.base = d;
     load(SCALED[d.id] || (SCALED[d.id] = scaleDef(d, MAP.scale)));
     GW = Math.ceil(MAP.w / CELL) + 2; GH = Math.ceil(MAP.h / CELL) + 2; GRID = null; PG = null;

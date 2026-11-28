@@ -8,6 +8,14 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
   function hexOf(c) { return COLORS[c] ? COLORS[c].hex : '#999'; }
+  // Tamaño de los personajes en el mapa actual (la Nave (pruebas) los tiene un 25 % más grandes)
+  function CS() { return (window.MAP && MAP.charScale) || 1; }
+  // Congelado en (b[0], b[1]) con el tamaño de los personajes del mapa (crece desde su punto, como los personajes)
+  function frozenAt(c, b, time) {
+    var k = CS();
+    if (k === 1) { DRAW.frozen(c, b[0], b[1], hexOf(b[2]), time, b[3]); return; }
+    c.save(); c.translate(b[0], b[1]); c.scale(k, k); DRAW.frozen(c, 0, 0, hexOf(b[2]), time, b[3]); c.restore();
+  }
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
   // Identidad del jugador (para reconectar tras recargar). Con &tab=1 cada pestaña es un jugador distinto (pruebas).
@@ -592,7 +600,7 @@
     ctx.fillStyle = '#0b1026'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(sc, 0, 0, sc, cx - me.x * sc, cy - me.y * sc);
     DRAW.ship(ctx, { t: time, tr: t, highlight: pendingStations(), lightsOut: !!s.dark, reactor: !!s.reactor, res: sc });
-    (s.bd || []).forEach(function (b) { DRAW.frozen(ctx, b[0], b[1], hexOf(b[2]), time, b[3]); });
+    (s.bd || []).forEach(function (b) { frozenAt(ctx, b, time); });
     var seen = {};
     var others = (s.ps || []).map(function (p) {
       var key = p[3] + '#' + p[2];
@@ -602,7 +610,7 @@
     for (var key in disp) if (key !== 'me' && !seen[key]) delete disp[key];
     // dibujar de arriba a abajo para que los de delante tapen a los de detrás
     var all = others.concat([{ me: true, d: me }]);
-    all.forEach(function (o) { o.k = o.d.y; });
+    all.forEach(function (o) { o.k = o.d.y + 17 * (CS() - 1); });   // orden por los pies (personajes más grandes en algunos mapas)
     // Nave (pruebas): los muebles que tienen a alguien detrás se vuelven a pintar en su sitio del orden
     if (window.SHIP && SHIP.frontProps) {
       SHIP.frontProps(all.filter(function (o) { return !(o.me && s.me.vent); }).map(function (o) { return { x: o.d.x, y: o.d.y }; }))
@@ -613,10 +621,10 @@
       if (o.prop) { o.prop.draw(ctx, time, !!s.reactor); return; }
       if (o.me) {
         if (s.me.vent) return;
-        DRAW.character(ctx, me.x, me.y, hexOf(s.me.c), { name: s.me.n, ghost: s.me.ghost, walk: me.walk, dir: me.dir, nameColor: '#ffe66b', look: s.me.k, t: time });
+        DRAW.character(ctx, me.x, me.y, hexOf(s.me.c), { scale: CS(), name: s.me.n, ghost: s.me.ghost, walk: me.walk, dir: me.dir, nameColor: '#ffe66b', look: s.me.k, t: time });
       } else {
         var p = o.p;
-        DRAW.character(ctx, o.d.x, o.d.y, hexOf(p[2]), { name: p[3], ghost: !!p[4], walk: o.d.walk, dir: o.d.dir, nameColor: '#fff', look: p[6], t: time });
+        DRAW.character(ctx, o.d.x, o.d.y, hexOf(p[2]), { scale: CS(), name: p[3], ghost: !!p[4], walk: o.d.walk, dir: o.d.dir, nameColor: '#fff', look: p[6], t: time });
       }
     });
     // Sombra: lo que no ves queda oscuro; las paredes tapan la vista
@@ -721,8 +729,8 @@
     x.setTransform(sc, 0, 0, sc, c.width / 2 - cam.x * sc, c.height / 2 - cam.y * sc);
     DRAW.ship(x, { t: time, tr: t, lightsOut: !!s.dark, reactor: !!s.reactor, res: sc });
     var feed = (s.cams && s.cams[camIdx]) || { p: [], b: [] };
-    feed.b.forEach(function (b) { DRAW.frozen(x, b[0], b[1], hexOf(b[2]), time, b[3]); });
-    feed.p.forEach(function (p) { DRAW.character(x, p[0], p[1], hexOf(p[2]), { look: p[3], t: time, name: p[4] }); });
+    feed.b.forEach(function (b) { frozenAt(x, b, time); });
+    feed.p.forEach(function (p) { DRAW.character(x, p[0], p[1], hexOf(p[2]), { scale: CS(), look: p[3], t: time, name: p[4] }); });
     // fuera del alcance de la cámara: más oscuro
     x.save(); x.beginPath(); x.rect(cam.x - 2000, cam.y - 2000, 4000, 4000);
     var poly = DRAW.visibility(cam.x, cam.y, 390, 160);

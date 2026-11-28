@@ -677,9 +677,10 @@
           bx0 = Infinity; by0 = Infinity; bx1 = -Infinity; by1 = -Infinity;
           part.zona.forEach(function (z) { bx0 = Math.min(bx0, ix0 + z[0] * d.w); bx1 = Math.max(bx1, ix0 + z[2] * d.w); by0 = Math.min(by0, iy0 + z[1] * h); by1 = Math.max(by1, iy0 + z[3] * h); });
         }
+        var cs = MAP.charScale || 1;   // personajes más grandes en algunos mapas
         var behind = chars.some(function (ch) {
-          var fy = ch.y + 17;   // pies
-          return fy < part.key && ch.x + 18 > bx0 && ch.x - 18 < bx1 && fy > by0 - 4 && ch.y - 45 < by1;
+          var fy = ch.y + 17 * cs;   // pies
+          return fy < part.key && ch.x + 18 * cs > bx0 && ch.x - 18 * cs < bx1 && fy > by0 - 4 && fy - 62 * cs < by1;
         });
         if (!behind) return;
         var bx = d.x / K, by = d.y / K, bw = d.w / K, bh = h / K, bix = bx - bw / 2, biy = by - bh;
