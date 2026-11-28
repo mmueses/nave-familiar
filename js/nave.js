@@ -53,7 +53,7 @@
   var TASK_W = MAP.TASK_W;   // ancho de las máquinas de las tareas (definido en js/map.js)
   Object.keys(TASK_W).forEach(function (n) { if (n !== 'upload') tex('tarea-' + n, 'img/mapas/tarea-' + n + '.webp?v=1', -1); });
   ['reactor2-tanques', 'reactor2-refrigerador', 'motores2-medidores', 'motores2-deposito', 'enfermeria2-cama', 'enfermeria2-armario',
-   'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -518,8 +518,10 @@
     r = R('medbay');
     var med2 = hasProps(M2_PROPS);
     if (med2) {   // de frente (C3b): dos camas en fila en el centro (el armario se quitó: salía en diagonal)
-      drawProp(c, 'enfermeria2-cama', r.x + 64, r.y + 104, 70);
-      drawProp(c, 'enfermeria2-cama', r.x + 138, r.y + 104, 70);
+      if (!(MAP.props && MAP.props.length)) {   // en mapas con lista de muebles (Nave (pruebas)) la Enfermería sale de la lista (camas R1b y botiquín R4b, 28-11)
+        drawProp(c, 'enfermeria2-cama', r.x + 64, r.y + 104, 70);
+        drawProp(c, 'enfermeria2-cama', r.x + 138, r.y + 104, 70);
+      }
     } else if (USE_ISO && hasProps(MED_PROPS)) {   // muebles de Gemini (B6), en diagonal: desactivados
       drawProp(c, 'enfermeria-gotero', r.x + 52, r.y + 90, 16);     // junto a la primera cama
       drawProp(c, 'enfermeria-cama', r.x + 82, r.y + 92, 54);       // dos camas en fila bajo el monitor

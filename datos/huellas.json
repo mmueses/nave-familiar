@@ -316,6 +316,36 @@
    }
   ]
  },
+ "enfermeria3-armario": {
+  "ancho": 339,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.503,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-cama": {
+  "ancho": 232,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.04,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
  "motores-banco": {
   "ancho": 223,
   "alto": 256,

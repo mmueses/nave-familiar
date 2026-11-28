@@ -219,7 +219,8 @@
     { id: 'comedor-maquina', x: 1002, y: 112, w: 42 },
     { id: 'comedor-planta', x: 778, y: 94, w: 34 }, { id: 'comedor-planta', x: 1045, y: 110, w: 28 },
     { id: 'comedor-papelera', x: 781, y: 284, w: 24 },
-    { id: 'enfermeria2-cama', x: 484, y: 184, w: 70 }, { id: 'enfermeria2-cama', x: 558, y: 184, w: 70 },
+    { id: 'enfermeria3-cama', x: 505, y: 150, w: 30 }, { id: 'enfermeria3-cama', x: 543, y: 150, w: 30 },   // camas de cabecera contra la pared de arriba (R1b, 28-11)
+    { id: 'enfermeria3-armario', x: 434, y: 205, w: 20 },   // botiquín de frente (R4b), pared izquierda, abajo
     { id: 'motores2-medidores', x: 404, y: 356, w: 44 }, { id: 'motores2-deposito', x: 318, y: 510, w: 20 },
     { id: 'motores-turbina', x: 344, y: 566, w: 70 },
     { id: 'reactor2-tanques', x: 140, y: 384, w: 44 }, { id: 'reactor2-refrigerador', x: 214, y: 544, w: 24 },
