@@ -243,14 +243,15 @@
   DEF_NAVE2.stations.forEach(function (st) {
     if (st.id === 'm1') { st.x = 468; st.y = 192; st.tex = 'enfermeria3-escaner'; st.tw = 50; st.dy = 15; st.floor = true; }   // escáner redondo en el suelo
     // Comedor (28-11, idea de la hija): el botón de emergencia pasa a ser una tercera mesa (la de reuniones, con un teléfono de conferencias)
-    if (st.id === 's1') { st.x = 814; st.y = 98; st.tex = 'comedor2-cables'; st.tw = 28; st.dy = -22; }    // caja de cables: colgada en la pared de arriba (nunca en el suelo)
-    if (st.id === 's2') { st.x = 1040; st.y = 98; st.tex = 'tarea-clean'; st.tw = 28; st.dy = -22; }   // ventana sucia: en la pared de arriba (antes en el suelo)
+    if (st.id === 's1') { st.x = 814; st.y = 70; st.tex = 'comedor2-cables'; st.tw = 18; st.dy = -22; }    // caja de cables pequeña, colgada en la pared de arriba (la pared del Comedor acaba en y 50)
     if (st.id === 'em') { st.y = 135; st.tex = 'comedor-reunion'; st.tw = 88; st.dy = 15; }
     if (st.id === 'm2') { st.x = 462; st.y = 104; st.tex = 'enfermeria3-botiquin'; st.tw = 22; st.dy = -14; }                  // botiquín de pared (tarea «botiquín»)
   });
+  // Comedor: la escotilla redonda (tarea «Limpiar la ventana») se quita del todo (28-11, pedido del usuario)
+  DEF_NAVE2.stations = DEF_NAVE2.stations.filter(function (st) { return st.id !== 's2'; });
   DEF_NAVE2.vents.forEach(function (v) {
     if (v.id === 'vM') { v.x = 590; v.y = 210; }   // Enfermería: abajo a la derecha (sitio definitivo, 28-11)
-    if (v.id === 'c1') { v.x = 1042; v.y = 106; }  // Comedor: arriba a la derecha, junto a la expendedora (28-11)
+    if (v.id === 'c1') { v.x = 1042; v.y = 68; }   // Comedor: esquina de arriba a la derecha, junto a la expendedora (28-11)
     if (v.id === 'vA') v.y = 336;   // un poco más arriba: con los pies dentro de la sala no se podía pisar
     if (v.id === 'vSt') v.y = 776;
   });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
