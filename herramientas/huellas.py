@@ -41,6 +41,10 @@ AJUSTES = {
     'enfermeria2-cama': {'forma': 'caja', 'fondo': 0.30},
     'enfermeria-cama': {'forma': 'caja', 'fondo': 0.30},
     'enfermeria3-botiquin': {'forma': 'caja', 'fondo': 0.2},   # botiquín colgado en la pared de arriba: franja fina
+    'enfermeria3-monitor': {'forma': 'caja', 'fondo': 0.05}, 'enfermeria3-estante': {'forma': 'caja', 'fondo': 0.05},   # colgados en la pared de arriba
+    'enfermeria3-gel': {'forma': 'caja', 'fondo': 0.05},
+    'enfermeria3-cortina': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.08, 1.0, 1.0]}]},   # cortina vista desde arriba: franja entera
+    'enfermeria3-gotero': {'forma': 'elipse', 'fondo': 0.45},   # pie en estrella
     'enfermeria3-cama': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.04, 1.0, 1.0]}]},   # cama vista desde arriba (R1b): pisa el suelo entera
 }
 def perfil(m, W, H):

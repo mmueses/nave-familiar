@@ -222,6 +222,13 @@
     { id: 'comedor-planta', x: 778, y: 94, w: 34 }, { id: 'comedor-planta', x: 1045, y: 110, w: 28 },
     { id: 'comedor-papelera', x: 781, y: 284, w: 24 },
     { id: 'enfermeria3-cama', x: 522, y: 150, w: 30 }, { id: 'enfermeria3-cama', x: 578, y: 150, w: 30 },   // camas de cabecera contra la pared de arriba, separadas (R1b, 28-11)
+    // Enfermería más completa (idea de la hija del usuario, 28-11): en la pared de arriba, gel, estante y un monitor encima de cada cama;
+    // cortinas entre las camas y a la derecha; gotero, carrito, silla y papelera de residuos pegados a las paredes
+    { id: 'enfermeria3-gel', x: 436, y: 74, w: 10 }, { id: 'enfermeria3-estante', x: 490, y: 70, w: 24 },
+    { id: 'enfermeria3-monitor', x: 522, y: 76, w: 22 }, { id: 'enfermeria3-monitor', x: 578, y: 76, w: 22 },
+    { id: 'enfermeria3-cortina', x: 550, y: 150, w: 10 }, { id: 'enfermeria3-cortina', x: 604, y: 150, w: 10 },
+    { id: 'enfermeria3-gotero', x: 498, y: 122, w: 12 }, { id: 'enfermeria3-carrito', x: 434, y: 150, w: 22 },
+    { id: 'enfermeria3-silla', x: 432, y: 200, w: 14 }, { id: 'enfermeria3-papelera', x: 548, y: 236, w: 15 },
     { id: 'motores2-medidores', x: 404, y: 356, w: 44 }, { id: 'motores2-deposito', x: 318, y: 510, w: 20 },
     { id: 'motores-turbina', x: 344, y: 566, w: 70 },
     { id: 'reactor2-tanques', x: 140, y: 384, w: 44 }, { id: 'reactor2-refrigerador', x: 214, y: 544, w: 24 },

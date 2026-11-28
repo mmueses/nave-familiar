@@ -361,6 +361,36 @@
    }
   ]
  },
+ "enfermeria3-carrito": {
+  "ancho": 471,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.142,
+     0.506,
+     0.858,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-cortina": {
+  "ancho": 75,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.08,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
  "enfermeria3-escaner": {
   "ancho": 512,
   "alto": 319,
@@ -371,6 +401,96 @@
      0.121,
      0.573,
      0.879,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-estante": {
+  "ancho": 512,
+  "alto": 335,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.006,
+     0.924,
+     0.994,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-gel": {
+  "ancho": 325,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.031,
+     0.97,
+     0.969,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-gotero": {
+  "ancho": 190,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.0,
+     0.837,
+     0.979,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-monitor": {
+  "ancho": 512,
+  "alto": 417,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.016,
+     0.941,
+     0.984,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-papelera": {
+  "ancho": 395,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.109,
+     0.789,
+     0.891,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-silla": {
+  "ancho": 281,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.014,
+     0.6,
+     0.986,
      1.0
     ]
    }
