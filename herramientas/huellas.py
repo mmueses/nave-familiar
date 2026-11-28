@@ -33,6 +33,14 @@ AJUSTES = {
         {'tipo': 'elipse', 'caja': [0.054, 0.809, 0.308, 1.0], 'zona': [[0.05, 0.57, 0.31, 1.0]]},  # asiento del taburete de delante, izquierda, bajado al suelo y centrado en su pata
         {'tipo': 'elipse', 'caja': [0.704, 0.809, 0.958, 1.0], 'zona': [[0.70, 0.57, 0.96, 1.0]]},  # asiento del taburete de delante, derecha, bajado al suelo y centrado en su pata
         ]},
+    # Mesa de reuniones del Comedor (misma imagen que la mesa, con el teléfono encima): mismas formas
+    'comedor-reunion': {'formas': [
+        {'tipo': 'elipse', 'caja': [0.115, 0.33, 0.90, 0.835]},   # tablero bajado al suelo
+        {'tipo': 'elipse', 'caja': [0.0, 0.319, 0.252, 0.511], 'zona': [[0.0, 0.10, 0.125, 0.53], [0.125, 0.42, 0.19, 0.53]]},  # asiento del taburete de atrás, izquierda, bajado al suelo y centrado en su pata
+        {'tipo': 'elipse', 'caja': [0.74, 0.319, 0.994, 0.511], 'zona': [[0.875, 0.10, 1.0, 0.53], [0.81, 0.42, 0.875, 0.53]]},  # asiento del taburete de atrás, derecha, bajado al suelo y centrado en su pata
+        {'tipo': 'elipse', 'caja': [0.054, 0.809, 0.308, 1.0], 'zona': [[0.05, 0.57, 0.31, 1.0]]},  # asiento del taburete de delante, izquierda, bajado al suelo y centrado en su pata
+        {'tipo': 'elipse', 'caja': [0.704, 0.809, 0.958, 1.0], 'zona': [[0.70, 0.57, 0.96, 1.0]]},  # asiento del taburete de delante, derecha, bajado al suelo y centrado en su pata
+        ]},
     # Máquina expendedora (está girada): el suelo es un paralelogramo en perspectiva.
     # Esquinas de abajo medidas en el dibujo: delante-izquierda, delante-derecha, atrás-derecha; la 4.ª se completa.
     'comedor-maquina': {'formas': [{'tipo': 'poligono', 'puntos': [[0.02, 0.831], [0.64, 0.995], [0.993, 0.84], [0.373, 0.676]]}]},

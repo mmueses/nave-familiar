@@ -219,7 +219,7 @@
   DEF_NAVE2.props = [
     { id: 'comedor-mesa', x: 835, y: 255, w: 88 }, { id: 'comedor-mesa', x: 985, y: 255, w: 88 },
     { id: 'comedor-maquina', x: 1002, y: 112, w: 42 },
-    { id: 'comedor-planta', x: 778, y: 94, w: 34 }, { id: 'comedor-planta', x: 1045, y: 110, w: 28 },
+    { id: 'comedor-planta', x: 778, y: 94, w: 34 }, { id: 'comedor-planta', x: 1043, y: 284, w: 30 },
     { id: 'comedor-papelera', x: 781, y: 284, w: 24 },
     { id: 'enfermeria3-cama', x: 522, y: 150, w: 30 }, { id: 'enfermeria3-cama', x: 578, y: 150, w: 30 },   // camas de cabecera contra la pared de arriba, separadas (R1b, 28-11)
     // Enfermería más completa (idea de la hija del usuario, 28-11): en la pared de arriba, gel, estante y un monitor encima de cada cama;
@@ -242,6 +242,9 @@
   // floor = va pegada al suelo: se pinta debajo de los personajes y no choca (se puede pisar).
   DEF_NAVE2.stations.forEach(function (st) {
     if (st.id === 'm1') { st.x = 468; st.y = 192; st.tex = 'enfermeria3-escaner'; st.tw = 50; st.dy = 15; st.floor = true; }   // escáner redondo en el suelo
+    // Comedor (28-11, idea de la hija): el botón de emergencia pasa a ser una tercera mesa (la de reuniones, con un teléfono de conferencias)
+    if (st.id === 's2') { st.x = 1040; st.y = 98; st.tex = 'tarea-clean'; st.tw = 28; st.dy = -22; }   // ventana sucia: en la pared de arriba (antes en el suelo)
+    if (st.id === 'em') { st.y = 135; st.tex = 'comedor-reunion'; st.tw = 88; st.dy = 15; }
     if (st.id === 'm2') { st.x = 462; st.y = 104; st.tex = 'enfermeria3-botiquin'; st.tw = 22; st.dy = -14; }                  // botiquín de pared (tarea «botiquín»)
   });
   DEF_NAVE2.vents.forEach(function (v) { if (v.id === 'vM') { v.x = 590; v.y = 210; } });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
@@ -480,8 +483,8 @@
     var k = src.k || 1, H = root.HUELLAS || {};
     src.props.forEach(function (p) { src.drawables.push({ hu: p.id, tex: p.id.replace(/^comedor-/, 'cafe-'), x: p.x, y: p.y, w: p.w }); });
     src.stations.forEach(function (st) {
-      if (st.type === 'emergency') src.drawables.push({ hu: 'comedor-boton', tex: 'cafe-boton', x: st.x, y: st.y + 20 * k, w: 40 * k, st: st.id });
-      else if (st.tex) { if (!st.floor) src.drawables.push({ hu: st.tex, tex: st.tex, x: st.x, y: st.y + (st.dy != null ? st.dy : 18) * k, w: st.tw * k, st: st.id }); }
+      if (st.tex) { if (!st.floor) src.drawables.push({ hu: st.tex, tex: st.tex, x: st.x, y: st.y + (st.dy != null ? st.dy : 18) * k, w: st.tw * k, st: st.id }); }
+      else if (st.type === 'emergency') src.drawables.push({ hu: 'comedor-boton', tex: 'cafe-boton', x: st.x, y: st.y + 20 * k, w: 40 * k, st: st.id });
       else {
         var ty = st.type === 'upload' ? 'download' : st.type;
         if (MAP.TASK_W[st.type]) src.drawables.push({ hu: 'tarea-' + ty, tex: 'tarea-' + ty, x: st.x, y: st.y + 18 * k, w: MAP.TASK_W[st.type] * k, st: st.id });
