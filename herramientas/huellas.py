@@ -40,6 +40,7 @@ AJUSTES = {
     'motores-turbina': {'formas': [{'tipo': 'elipse', 'caja': [0.06, 0.37, 0.96, 0.95]}]},
     'enfermeria2-cama': {'forma': 'caja', 'fondo': 0.30},
     'enfermeria-cama': {'forma': 'caja', 'fondo': 0.30},
+    'enfermeria3-botiquin': {'forma': 'caja', 'fondo': 0.2},   # botiquín colgado en la pared de arriba: franja fina
     'enfermeria3-cama': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.04, 1.0, 1.0]}]},   # cama vista desde arriba (R1b): pisa el suelo entera
 }
 def perfil(m, W, H):

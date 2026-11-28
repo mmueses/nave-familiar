@@ -331,6 +331,21 @@
    }
   ]
  },
+ "enfermeria3-botiquin": {
+  "ancho": 317,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.876,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
  "enfermeria3-cama": {
   "ancho": 232,
   "alto": 512,
@@ -341,6 +356,21 @@
      0.0,
      0.04,
      1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "enfermeria3-escaner": {
+  "ancho": 512,
+  "alto": 319,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.121,
+     0.573,
+     0.879,
      1.0
     ]
    }

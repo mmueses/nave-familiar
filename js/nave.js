@@ -53,7 +53,7 @@
   var TASK_W = MAP.TASK_W;   // ancho de las máquinas de las tareas (definido en js/map.js)
   Object.keys(TASK_W).forEach(function (n) { if (n !== 'upload') tex('tarea-' + n, 'img/mapas/tarea-' + n + '.webp?v=1', -1); });
   ['reactor2-tanques', 'reactor2-refrigerador', 'motores2-medidores', 'motores2-deposito', 'enfermeria2-cama', 'enfermeria2-armario',
-   'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario', 'enfermeria3-escaner', 'enfermeria3-botiquin'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -933,7 +933,10 @@
       c.beginPath(); c.arc(0, 0, 24 + p * 4, 0, Math.PI * 2); c.stroke();
     }
     var i, TT = TEX['tarea-' + (s.type === 'upload' ? 'download' : s.type)];
-    if (MAP.isShip() && TT && TT.ok) {   // máquina dibujada con Gemini, apoyada 18 por debajo del punto de la tarea
+    if (s.tex && TEX[s.tex] && TEX[s.tex].ok) {   // máquina propia de esta tarea (Enfermería de la Nave (pruebas))
+      var T2 = TEX[s.tex], tw2 = s.tw || 36, th2 = tw2 * T2.img.height / T2.img.width, dy2 = s.dy != null ? s.dy : 18;
+      c.drawImage(T2.img, -tw2 / 2, dy2 - th2, tw2, th2);
+    } else if (MAP.isShip() && TT && TT.ok) {   // máquina dibujada con Gemini, apoyada 18 por debajo del punto de la tarea
       var tw = TASK_W[s.type] || 36, th = tw * TT.img.height / TT.img.width;
       c.drawImage(TT.img, -tw / 2, 18 - th, tw, th);
       if (s.type === 'reactor' && reactorAlarm && Math.sin(t * 10) > 0) { c.fillStyle = 'rgba(255,40,40,0.45)'; rr(c, -tw / 2, 18 - th, tw, th, 6); c.fill(); }

@@ -10,6 +10,17 @@
   function hexOf(c) { return COLORS[c] ? COLORS[c].hex : '#999'; }
   // Tamaño de los personajes en el mapa actual (la Nave (pruebas) los tiene un 25 % más grandes)
   function CS() { return (window.MAP && MAP.charScale) || 1; }
+  // Subir un poco al que está de pie encima de una máquina pegada al suelo (escáner de la Enfermería)
+  function lift(x, y) {
+    if (!window.MAP || !MAP.stations) return 0;
+    var k = MAP.scale || 1, fy = y + 17 * CS();
+    for (var i = 0; i < MAP.stations.length; i++) {
+      var st = MAP.stations[i]; if (!st.floor) continue;
+      var rx = st.tw * k * 0.45, ry = rx * 0.45, dx = (x - st.x) / rx, dy = (fy - st.y) / ry;
+      if (dx * dx + dy * dy <= 1) return 6 * k;
+    }
+    return 0;
+  }
   // Congelado en (b[0], b[1]) con el tamaño de los personajes del mapa (crece desde su punto, como los personajes)
   function frozenAt(c, b, time) {
     var k = CS();
@@ -621,10 +632,10 @@
       if (o.prop) { o.prop.draw(ctx, time, !!s.reactor); return; }
       if (o.me) {
         if (s.me.vent) return;
-        DRAW.character(ctx, me.x, me.y, hexOf(s.me.c), { scale: CS(), name: s.me.n, ghost: s.me.ghost, walk: me.walk, dir: me.dir, nameColor: '#ffe66b', look: s.me.k, t: time });
+        DRAW.character(ctx, me.x, me.y - lift(me.x, me.y), hexOf(s.me.c), { scale: CS(), name: s.me.n, ghost: s.me.ghost, walk: me.walk, dir: me.dir, nameColor: '#ffe66b', look: s.me.k, t: time });
       } else {
         var p = o.p;
-        DRAW.character(ctx, o.d.x, o.d.y, hexOf(p[2]), { scale: CS(), name: p[3], ghost: !!p[4], walk: o.d.walk, dir: o.d.dir, nameColor: '#fff', look: p[6], t: time });
+        DRAW.character(ctx, o.d.x, o.d.y - lift(o.d.x, o.d.y), hexOf(p[2]), { scale: CS(), name: p[3], ghost: !!p[4], walk: o.d.walk, dir: o.d.dir, nameColor: '#fff', look: p[6], t: time });
       }
     });
     // Sombra: lo que no ves queda oscuro; las paredes tapan la vista
