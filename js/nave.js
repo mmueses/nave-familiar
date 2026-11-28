@@ -54,7 +54,7 @@
   Object.keys(TASK_W).forEach(function (n) { if (n !== 'upload') tex('tarea-' + n, 'img/mapas/tarea-' + n + '.webp?v=1', -1); });
   ['reactor2-tanques', 'reactor2-refrigerador', 'motores2-medidores', 'motores2-deposito', 'enfermeria2-cama', 'enfermeria2-armario',
    'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario', 'enfermeria3-escaner', 'enfermeria3-botiquin', 'enfermeria3-gotero', 'enfermeria3-carrito', 'enfermeria3-papelera', 'enfermeria3-silla',
-   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion', 'comedor2-maquina', 'comedor2-cables'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion', 'comedor2-maquina', 'comedor2-cables', 'comedor2-ventana'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -309,7 +309,7 @@
             pat.setTransform(new DOMMatrix().translateSelf(0, y).scaleSelf(k, k));
             c.fillStyle = pat; c.fillRect(x, y, w, F);
             c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x, r.y - 2, w, 2);   // pequeña sombra donde la pared toca el suelo
-            if (MAP.rooms.indexOf(r) >= 0 && w > 120) {
+            if (MAP.rooms.indexOf(r) >= 0 && w > 120 && !(r.id === 'cafe' && MAP.props && MAP.props.length)) {   // en el Comedor de la Nave (pruebas) van ventanas con estrellas
               // ojos de buey (A3c) o, si no han cargado, ventanitas
               for (var wx2 = x + 24; wx2 < x + w - 50; wx2 += 90) {
                 if (TEX.ojo && TEX.ojo.ok) { var d = F - 4; c.drawImage(TEX.ojo.img, wx2 + 15 - d / 2, y + 2, d, d); continue; }
@@ -711,12 +711,43 @@
     return out;
   }
 
+  // Ventanas del Comedor: hueco con espacio y tres capas de estrellas (las de delante, más rápidas), y el marco encima.
+  // Vidrio del marco (fracciones de la imagen nave-comedor2-ventana.webp): x 0.07–0.93, y 0.13–0.85.
+  var CAFE_WIN = [842, 968, 1040], CAFE_WIN_W = 32;
+  function cafeWindows(c, t, r) {
+    var T = TEX['comedor2-ventana'], w = CAFE_WIN_W, h = w * T.img.height / T.img.width, F = MAP.wallFace;
+    CAFE_WIN.forEach(function (cx, n) {
+      var x0 = cx - w / 2, y0 = r.y - F / 2 - h / 2 - 1;
+      var gx = x0 + w * 0.06, gy = y0 + h * 0.12, gw = w * 0.88, gh = h * 0.75;
+      c.save();
+      rr(c, gx, gy, gw, gh, gh * 0.32); c.clip();
+      var g = c.createLinearGradient(0, gy, 0, gy + gh); g.addColorStop(0, '#0b0f2e'); g.addColorStop(1, '#1d1140'); c.fillStyle = g; c.fillRect(gx, gy, gw, gh);
+      for (var L = 0; L < 3; L++) {
+        var sp = [2.5, 5, 9][L], sz = [0.6, 0.9, 1.3][L], al = [0.45, 0.7, 1][L];
+        for (var i = 0; i < 9; i++) {
+          var sx = rand(n * 97 + L * 31 + i) * 200, sy = rand(n * 53 + L * 17 + i * 7) * gh;
+          var px = gx + gw - ((sx + t * sp) % (gw + 4)) + 2;
+          c.fillStyle = 'rgba(255,255,255,' + (al * (0.75 + 0.25 * Math.sin(t * 3 + i + L))) + ')';
+          c.fillRect(px, gy + sy, sz, sz);
+        }
+      }
+      if (n === 1) {   // un planeta lejano que cruza muy despacio por la ventana del centro
+        var pxp = gx + gw + 6 - ((t * 1.2) % (gw + 12));
+        c.fillStyle = '#c98be8'; c.beginPath(); c.arc(pxp, gy + gh * 0.55, gh * 0.22, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(pxp - gh * 0.06, gy + gh * 0.48, gh * 0.08, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+      c.drawImage(T.img, x0, y0, w, h);
+    });
+  }
   function animDecor(c, t, opts) {
     var r, i;
     // Comedor: vapor de la cafetera y luces de la máquina
     r = R('cafe');
     for (i = 0; i < 3; i++) { var ph = (t * 0.6 + i / 3) % 1; c.fillStyle = 'rgba(255,255,255,' + (0.5 * (1 - ph)) + ')'; c.beginPath(); c.arc(r.x + 87 + Math.sin(t * 2 + i) * 3, r.y + 2 - ph * 22, 3 + ph * 4, 0, Math.PI * 2); c.fill(); }
     if (!hasProps(CAFE_PROPS)) for (i = 0; i < 3; i++) circ(c, r.x + 236 + i * 6, r.y + 44, 2, Math.floor(t * 2 + i) % 3 ? ['#ff6b6b', '#ffe66b', '#57e389'][i] : '#333');
+    // Comedor de la Nave (pruebas): ventanas en la pared de arriba con estrellas que pasan despacio (28-11, idea del usuario)
+    if (MAP.props && MAP.props.length && TEX['comedor2-ventana'] && TEX['comedor2-ventana'].ok) cafeWindows(c, t, r);
     // Enfermería: monitor de corazón
     r = R('medbay');
     if (!(MAP.props && MAP.props.length)) {   // en la Nave (pruebas) la Enfermería tiene monitores y escáner de verdad (28-11)
@@ -870,6 +901,7 @@
         var step = isRoom ? 120 : 150;
         for (var x = sg[0] + 45; x < sg[1] - 30; x += step) {
           if (Math.abs(x - signC) < 80) continue;
+          if (r.id === 'cafe' && MAP.props && MAP.props.length) continue;   // Comedor de la Nave (pruebas): sin lámparas, la pared lleva ventanas
           var y = r.y - 4;
           var g = c.createRadialGradient(x, r.y + 6, 2, x, r.y + 16, isRoom ? 60 : 42);
           g.addColorStop(0, warm ? 'rgba(255,236,170,0.32)' : 'rgba(170,240,255,0.30)'); g.addColorStop(1, 'rgba(0,0,0,0)');
