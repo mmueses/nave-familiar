@@ -251,7 +251,7 @@
   DEF_NAVE2.stations = DEF_NAVE2.stations.filter(function (st) { return st.id !== 's2'; });
   DEF_NAVE2.vents.forEach(function (v) {
     if (v.id === 'vM') { v.x = 590; v.y = 210; }   // Enfermería: abajo a la derecha (sitio definitivo, 28-11)
-    if (v.id === 'c1') { v.x = 1042; v.y = 68; }   // Comedor: esquina de arriba a la derecha, junto a la expendedora (28-11)
+    if (v.id === 'vC') { v.x = 1042; v.y = 68; }   // Comedor: esquina de arriba a la derecha, junto a la expendedora (29-11; antes se tocaba por error 'c1', que es una cámara)
     if (v.id === 'vA') v.y = 336;   // un poco más arriba: con los pies dentro de la sala no se podía pisar
     if (v.id === 'vSt') v.y = 776;
   });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
