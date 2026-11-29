@@ -52,6 +52,12 @@
   tex('n2-green', 'img/mapas/nave-invernadero2-suelo.webp?v=1', 200);
   tex('n2-bridge', 'img/mapas/nave-puente2-suelo.webp?v=1', 100);
   tex('n2-electrical', 'img/mapas/nave-electricidad2-suelo.webp?v=1', 160);
+  // Kit de la nave redonda (29-11, K1–K3 de Gemini): cara de las paredes, suelo de pasillos y suelo de salas
+  tex('n3-pared', 'img/mapas/nave3-pared.webp?v=1', -1);
+  tex('n3-pasillo', 'img/mapas/nave3-pasillo.webp?v=1', 200);
+  tex('n3-sala', 'img/mapas/nave3-sala.webp?v=1', 180);
+  tex('puente4-frente', 'img/mapas/nave-puente4-frente.webp?v=1', -1);
+  ['consola', 'lateral', 'lateral-d', 'asiento'].forEach(function (n) { prop('puente4-' + n, 'nave-puente4-' + n + '.webp'); });
   ['cama', 'escaner', 'armario', 'gotero', 'mesa', 'carrito'].forEach(function (n) { prop('enfermeria-' + n, 'nave-enfermeria-' + n + '.webp'); });
   ['mesa', 'silla', 'servidor', 'archivador', 'cafe', 'taquilla'].forEach(function (n) { prop('seguridad-' + n, 'nave-seguridad-' + n + '.webp'); });
   // 23-11: máquinas de tareas (T1, T2) y muebles de frente (C1-C4) dibujados con Gemini
@@ -1300,7 +1306,7 @@
   // donde miran hacia nosotros, puertas, carteles, luces, casco y motores. Las texturas del kit de Gemini (K1–K3) entrarán aquí.
   var R3 = { hullOff: 25, F: 22 };
   var FLOOR3 = { cafe: 'cafe', medbay: 'medbay', reactor: 'reactor', electrical: 'n2-electrical', admin: 'n2-admin', green: 'n2-green',
-    bridge: 'n2-bridge', security: 'security' };
+    bridge: 'n3-pasillo', security: 'security' };   // las demás salas: suelo del kit (n3-sala)
   function zonePath(c, z) {
     c.beginPath();
     if (z.shape === 'ring') { c.arc(z.cx, z.cy, z.r2, 0, Math.PI * 2); c.moveTo(z.cx + z.r1, z.cy); c.arc(z.cx, z.cy, z.r1, 0, Math.PI * 2, true); }
@@ -1320,10 +1326,10 @@
   function signedArea(p) { var s = 0; for (var i = 0; i < p.length - 1; i++) s += p[i][0] * p[i + 1][1] - p[i + 1][0] * p[i][1]; return s / 2; }
   function inDoor(x, y) { for (var i = 0; i < MAP.doors.length; i++) if (MAP.inZone(MAP.doors[i], x, y)) return true; return false; }
   function hullPoly3() {
-    var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff, cx = o.cx, cy = o.cy, bx = 150 + o.W + R3.hullOff, top = 100 - o.W - R3.hullOff;
-    var ch = 50, a0 = Math.asin(bx / Rh), pts = [], n = 120, k;
+    var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff, cx = o.cx, cy = o.cy, off = o.W + R3.hullOff;
+    var bx = o.BW / 2 + off, top = o.BT - R3.hullOff, sh = o.BT + 0.28 * o.BH, a0 = Math.asin(bx / Rh), pts = [], n = 120, k;
     for (k = 0; k <= n; k++) { var a = a0 + (Math.PI * 2 - 2 * a0) * k / n; pts.push([cx + Rh * Math.sin(a), cy - Rh * Math.cos(a)]); }
-    pts.push([cx - bx, top + ch], [cx - bx + ch, top], [cx + bx - ch, top], [cx + bx, top + ch]);
+    pts.push([cx - bx, sh + 10], [cx - o.BW * 0.3 - off * 0.6, top], [cx + o.BW * 0.3 + off * 0.6, top], [cx + bx, sh + 10]);   // carcasa del Puente, siguiendo la pared del frente
     return pts;
   }
   var ENG3 = [150, 165, 180, 195, 210];
@@ -1340,7 +1346,7 @@
     });
     hull(c, sk);
     // antena en la punta
-    c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(o.cx, 100 - o.W - R3.hullOff - 20); c.lineTo(o.cx, 100 - o.W - R3.hullOff - 58); c.stroke();
+    c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(o.cx, o.BT - R3.hullOff - 18); c.lineTo(o.cx, o.BT - R3.hullOff - 56); c.stroke();
     c.strokeStyle = '#8a94c8'; c.lineWidth = 2.5; c.stroke();
   }
   function exteriorAnim3(c, t) {
@@ -1353,7 +1359,7 @@
       c.fillStyle = g; c.beginPath(); c.moveTo(-30, 80); c.quadraticCurveTo(0, 80 + 140 * f, 30, 80); c.fill();
       c.restore();
     });
-    circ(c, o.cx, 100 - o.W - R3.hullOff - 60, 5, Math.sin(t * 3) > 0 ? '#ff5050' : '#702020', 1.5);
+    circ(c, o.cx, o.BT - R3.hullOff - 58, 5, Math.sin(t * 3) > 0 ? '#ff5050' : '#702020', 1.5);
   }
   function floorFill(c, z, base, texId) {
     c.save(); zonePath(c, z); c.clip('evenodd');
@@ -1384,9 +1390,10 @@
   // cara de la pared: en los tramos del borde que tienen la pared por encima (la vemos de frente), una franja que baja
   function wallFaces(c, z, col) {
     c.save(); zonePath(c, z); c.clip('evenodd');
+    var TW = TEX['n3-pared'], pat = TW && TW.ok && c.createPattern && c.createPattern(TW.img, 'repeat');
     zoneLoops(z).forEach(function (L) {
-      var ccw = signedArea(L) > 0;   // en pantalla (y hacia abajo): área > 0 = sentido del reloj
-      for (var i = 0; i < L.length - 1; i++) {
+      var ccw = signedArea(L) > 0, acc = 0;   // en pantalla (y hacia abajo): área > 0 = sentido del reloj; acc: largo recorrido (la textura sigue sin cortes)
+      for (var i = 0; i < L.length - 1; i++, acc += len || 0) {
         var p = L[i], q = L[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len < 0.01) continue;
         var nx = ccw ? dy / len : -dy / len, ny = ccw ? -dx / len : dx / len;   // normal hacia fuera de la zona
         if (ny > -0.2) continue;
@@ -1394,8 +1401,15 @@
         if (inDoor(mx - nx * 6, my - ny * 6) || inDoor(mx + nx * 6, my + ny * 6)) continue;
         var h = R3.F * Math.min(1, (-ny - 0.2) / 0.5);
         c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0], q[1] + h); c.lineTo(p[0], p[1] + h); c.closePath();
-        var g = c.createLinearGradient(0, my, 0, my + h); g.addColorStop(0, col[0]); g.addColorStop(0.15, col[1]); g.addColorStop(0.85, col[2]); g.addColorStop(1, col[3]);
-        c.fillStyle = g; c.fill();
+        if (pat && pat.setTransform && root.DOMMatrix) {
+          var k = R3.F / TW.img.height, ux = dx / len, uy = dy / len;
+          pat.setTransform(new DOMMatrix([ux * k, uy * k, 0, h / TW.img.height, p[0] - ux * acc, p[1] - uy * acc]));
+          c.fillStyle = pat; c.fill();
+          var sg = c.createLinearGradient(0, my, 0, my + h); sg.addColorStop(0, 'rgba(255,255,255,0.10)'); sg.addColorStop(1, 'rgba(0,0,20,0.25)'); c.fillStyle = sg; c.fill();
+        } else {
+          var g = c.createLinearGradient(0, my, 0, my + h); g.addColorStop(0, col[0]); g.addColorStop(0.15, col[1]); g.addColorStop(0.85, col[2]); g.addColorStop(1, col[3]);
+          c.fillStyle = g; c.fill();
+        }
         c.strokeStyle = 'rgba(10,12,30,0.9)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(p[0], p[1] + h); c.lineTo(q[0], q[1] + h); c.stroke();   // zócalo
       }
     });
@@ -1428,14 +1442,21 @@
   function layer3(c, tr) {
     var o = MAP.round, k;
     var corCol = '#3d4a72';
-    MAP.corridors.forEach(function (z) { floorFill(c, z, corCol, null); });
+    MAP.corridors.forEach(function (z) { floorFill(c, z, corCol, 'n3-pasillo'); });
     // franja central más clara en los pasillos en anillo
     MAP.corridors.forEach(function (z) {
       if (z.shape !== 'ring') return;
       c.strokeStyle = 'rgba(120,150,220,0.20)'; c.lineWidth = 16; c.beginPath(); c.arc(z.cx, z.cy, (z.r1 + z.r2) / 2, 0, Math.PI * 2); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 2; c.setLineDash([10, 18]); c.beginPath(); c.arc(z.cx, z.cy, (z.r1 + z.r2) / 2, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
     });
-    MAP.rooms.forEach(function (r) { var T = THEME[r.id]; floorFill(c, r, (T && T.a) || r.floor || '#3b4a6b', FLOOR3[r.id]); });
+    MAP.rooms.forEach(function (r) { var T = THEME[r.id]; floorFill(c, r, (T && T.a) || r.floor || '#3b4a6b', FLOOR3[r.id] || 'n3-sala'); });
+    // Puente: dibujo hexagonal en el suelo (como en el modelo)
+    var br = MAP.room('bridge');
+    if (br) {
+      var hx = o.cx, hy = (br.y + br.y + br.h) / 2 + 22, hw = 112, hh = 52;
+      c.beginPath(); c.moveTo(hx - hw, hy); c.lineTo(hx - hw + 40, hy - hh); c.lineTo(hx + hw - 40, hy - hh); c.lineTo(hx + hw, hy); c.lineTo(hx + hw - 40, hy + hh); c.lineTo(hx - hw + 40, hy + hh); c.closePath();
+      c.lineWidth = 7; c.strokeStyle = 'rgba(150,170,210,0.22)'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,30,0.45)'; c.stroke();
+    }
     MAP.corridors.forEach(function (z) { if (!z.door) innerShadow(c, z); });
     MAP.rooms.forEach(function (r) { innerShadow(c, r); });
     var FACE = ['#a9b4d4', '#6f7aa0', '#566089', '#3a4266'];
@@ -1444,21 +1465,6 @@
     MAP.corridors.forEach(function (z) { if (!z.door) outline(c, z); });
     MAP.rooms.forEach(function (r) { outline(c, r); });
     MAP.doors.forEach(function (d) { doorDraw(c, d); });
-    // Puente: cristales en la pared y cuadro de mandos de una pieza siguiendo la forma (provisional, hasta las piezas de Gemini)
-    bridgeGlass3(c).forEach(function (q) {
-      c.beginPath(); q.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
-      c.fillStyle = '#0b1636'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#9aa6c8'; c.stroke();
-    });
-    var cx = o.cx, cons = [[cx - 136, 196], [cx - 136, 160], [cx - 94, 118], [cx + 94, 118], [cx + 136, 160], [cx + 136, 196]];
-    c.lineJoin = 'round'; c.lineCap = 'round';
-    c.beginPath(); cons.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.lineWidth = 24; c.strokeStyle = OUT; c.stroke();
-    c.lineWidth = 19; c.strokeStyle = '#8a94b4'; c.stroke(); c.lineWidth = 9; c.strokeStyle = '#4a5272'; c.stroke();
-    for (k = 0; k < 40; k++) {
-      var t = k / 39, seg = Math.min(cons.length - 2, Math.floor(t * (cons.length - 1))), u = t * (cons.length - 1) - seg;
-      var px = cons[seg][0] + (cons[seg + 1][0] - cons[seg][0]) * u, py = cons[seg][1] + (cons[seg + 1][1] - cons[seg][1]) * u;
-      circ(c, px, py, 2.2, ['#ff6b6b', '#57e389', '#ffd25a', '#5aa0ff'][k % 4]);
-    }
-    box(c, cx - 15, 168, 30, 30, '#6a7090', 9, { lw: 2.5 }); box(c, cx - 12, 160, 24, 12, '#7c84a6', 5, { lw: 2 });   // asiento del capitán
     // carteles con el nombre de cada sala
     MAP.rooms.forEach(function (r) {
       var label = tr ? tr(r.name) : r.name;
@@ -1469,17 +1475,7 @@
   }
   function animDecor3(c, t) {
     var o = MAP.round;
-    // estrellas detrás de los cristales del Puente (la nave va hacia arriba: bajan)
-    bridgeGlass3(c).forEach(function (q, j) {
-      c.save(); c.beginPath(); q.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); c.clip();
-      var x0 = Math.min(q[0][0], q[1][0], q[2][0], q[3][0]), x1 = Math.max(q[0][0], q[1][0], q[2][0], q[3][0]);
-      var y0 = Math.min(q[0][1], q[1][1], q[2][1], q[3][1]), y1 = Math.max(q[0][1], q[1][1], q[2][1], q[3][1]);
-      for (var i = 0; i < 24; i++) {
-        var sx = x0 + rand(i + j * 50) * (x1 - x0), sp = 20 + rand(i + 7) * 40, sy = y0 + ((rand(i + 30) * 200 + t * sp) % (y1 - y0 + 10)) - 5;
-        c.fillStyle = 'rgba(220,240,255,' + (0.4 + 0.5 * rand(i + 3)) + ')'; c.fillRect(sx, sy, 1.2, 2.2);
-      }
-      c.restore();
-    });
+    bridgeFront3(c, t);
     // reactor: núcleo que late
     var p = 0.5 + 0.5 * Math.sin(t * 2.4);
     var g = c.createRadialGradient(o.cx, o.cy, 4, o.cx, o.cy, 70);
@@ -1487,6 +1483,35 @@
     c.fillStyle = g; c.beginPath(); c.arc(o.cx, o.cy, 70, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(255,200,170,' + (0.4 + 0.4 * p) + ')'; c.lineWidth = 2;
     for (var k = 0; k < 3; k++) { c.beginPath(); c.arc(o.cx, o.cy, 30 + k * 12, t * (k % 2 ? -1 : 1) + k, t * (k % 2 ? -1 : 1) + k + 4); c.stroke(); }
+  }
+  // Pared del frente del Puente (C1b): detrás de sus 3 cristales (huecos en la imagen) pasan estrellas; en el grande, un mapa de rutas
+  // que se mueve. Se pinta en cada fotograma: primero lo de detrás, luego la imagen encima. Huecos en fracciones de la imagen.
+  var GLASS3 = [[0.07, 0.20, 0.19, 0.80], [0.81, 0.20, 0.93, 0.80], [0.30, 0.22, 0.70, 0.68]];
+  function bridgeFront3(c, t) {
+    var br = MAP.room('bridge'), T = TEX['puente4-frente']; if (!br || !br.front || !T || !T.ok) return;
+    var f = br.front, i, j;
+    GLASS3.forEach(function (g, n) {
+      var x0 = f.x + g[0] * f.w, y0 = f.y + g[1] * f.h, w = (g[2] - g[0]) * f.w, h = (g[3] - g[1]) * f.h;
+      c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
+      var bg = c.createLinearGradient(0, y0, 0, y0 + h); bg.addColorStop(0, '#0a1536'); bg.addColorStop(1, '#16264f'); c.fillStyle = bg; c.fillRect(x0, y0, w, h);
+      for (i = 0; i < (n === 2 ? 46 : 22); i++) {   // estrellas que bajan (la nave avanza hacia arriba)
+        var sp = 10 + rand(i + 9) * 30, sx = x0 + rand(i + n * 40) * w, sy = y0 + ((rand(i + 20) * 300 + t * sp) % (h + 6)) - 3;
+        c.fillStyle = 'rgba(220,240,255,' + (0.4 + 0.5 * rand(i + 3)) + ')'; c.fillRect(sx, sy, 1.1, 1.1 + sp * 0.04);
+      }
+      if (n === 2) {   // mapa de rutas: puntos unidos por líneas que se desplazan despacio, y la nave avanzando
+        var P = [], off = (t * 4) % w;
+        for (i = 0; i < 9; i++) P.push([x0 + ((rand(i + 70) * w + off) % w), y0 + 6 + rand(i + 90) * (h - 12)]);
+        P.sort(function (a, b) { return a[0] - b[0]; });
+        c.strokeStyle = 'rgba(120,220,255,0.35)'; c.lineWidth = 0.7; c.beginPath();
+        for (i = 1; i < P.length; i++) if (Math.abs(P[i][0] - P[i - 1][0]) < w * 0.4) { c.moveTo(P[i - 1][0], P[i - 1][1]); c.lineTo(P[i][0], P[i][1]); }
+        c.stroke();
+        P.forEach(function (p, k) { circ(c, p[0], p[1], 1.4, k % 3 ? 'rgba(160,230,255,0.9)' : 'rgba(255,214,100,0.95)'); });
+        var u = (t * 0.07) % 1, nx = x0 + w * (0.12 + 0.76 * u), ny = y0 + h * (0.7 - 0.4 * Math.sin(u * Math.PI));
+        circ(c, nx, ny, 2, '#7dffc8'); c.strokeStyle = 'rgba(125,255,200,0.5)'; c.lineWidth = 0.8; c.beginPath(); c.arc(nx, ny, 4 + 2 * Math.sin(t * 4), 0, Math.PI * 2); c.stroke();
+      }
+      c.restore();
+    });
+    c.drawImage(T.img, f.x, f.y, f.w, f.h);
   }
   function reactorBase3(c) {
     var o = MAP.round;

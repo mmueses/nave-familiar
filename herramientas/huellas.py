@@ -66,6 +66,12 @@ AJUSTES = {
     'puente3-relojes': {'forma': 'caja', 'fondo': 0.05}, 'puente3-botones': {'forma': 'caja', 'fondo': 0.05},
     'puente3-grafica': {'forma': 'caja', 'fondo': 0.05}, 'puente3-palancas': {'forma': 'caja', 'fondo': 0.05},
     'puente3-asiento': {'forma': 'elipse', 'fondo': 0.45},
+    # Puente de la nave redonda (29-11): consola en U (arco arriba y dos patas; dentro va el asiento), consolas de los lados
+    'puente4-consola': {'formas': [{'tipo': 'caja', 'caja': [0.03, 0.08, 0.97, 0.42]}, {'tipo': 'caja', 'caja': [0.03, 0.42, 0.21, 1.0]}, {'tipo': 'caja', 'caja': [0.79, 0.42, 0.97, 1.0]}]},
+    'puente4-lateral': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.45, 0.55, 1.0]}, {'tipo': 'caja', 'caja': [0.2, 0.2, 1.0, 0.55]}]},
+    'puente4-lateral-d': {'formas': [{'tipo': 'caja', 'caja': [0.45, 0.45, 1.0, 1.0]}, {'tipo': 'caja', 'caja': [0.0, 0.2, 0.8, 0.55]}]},
+    'puente4-asiento': {'forma': 'elipse', 'fondo': 0.45},
+    'puente4-frente': {'forma': 'caja', 'fondo': 0.01},
 }
 def perfil(m, W, H):
     px = m.load(); low = {}

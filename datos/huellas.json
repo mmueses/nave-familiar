@@ -1131,6 +1131,117 @@
    }
   ]
  },
+ "puente4-asiento": {
+  "ancho": 396,
+  "alto": 494,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.126,
+     0.729,
+     0.876,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente4-consola": {
+  "ancho": 512,
+  "alto": 298,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.03,
+     0.08,
+     0.97,
+     0.42
+    ]
+   },
+   {
+    "tipo": "caja",
+    "caja": [
+     0.03,
+     0.42,
+     0.21,
+     1.0
+    ]
+   },
+   {
+    "tipo": "caja",
+    "caja": [
+     0.79,
+     0.42,
+     0.97,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente4-frente": {
+  "ancho": 1024,
+  "alto": 687,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.985,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente4-lateral-d": {
+  "ancho": 293,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.45,
+     0.45,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.2,
+     0.8,
+     0.55
+    ]
+   }
+  ]
+ },
+ "puente4-lateral": {
+  "ancho": 293,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.45,
+     0.55,
+     1.0
+    ]
+   },
+   {
+    "tipo": "caja",
+    "caja": [
+     0.2,
+     0.2,
+     1.0,
+     0.55
+    ]
+   }
+  ]
+ },
  "reactor-barril": {
   "ancho": 160,
   "alto": 256,
