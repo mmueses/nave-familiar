@@ -325,7 +325,7 @@
       });
       $('hostBox').classList.toggle('hidden', s.host !== pid);
       $('pTotalVal').textContent = s.settings.total;
-      seg('pImp', s.settings.impostors); seg('pLang', s.lang); seg('pBot', s.settings.botLevel); seg('pMap', s.settings.map || 'nave');
+      seg('pImp', s.settings.impostors); seg('pLang', s.lang); seg('pBot', s.settings.botLevel); seg('pMap', s.settings.map || 'nave2');
       if (refreshSettings) refreshSettings();
       var maxI = NaveGame.maxImps(Math.max(s.settings.total, s.players.length));
       var ib = $('pImp').querySelectorAll('button');

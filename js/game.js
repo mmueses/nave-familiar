@@ -64,7 +64,7 @@
     { k: 'anonVotes',    vals: [false, true],               def: false,    fmt: 'yn' }
   ];
   Game.defaultSettings = function () {
-    var s = { total: 8, impostors: 1, botLevel: 'easy', map: 'nave', bal: 2 };
+    var s = { total: 8, impostors: 1, botLevel: 'easy', map: 'nave2', bal: 2 };
     Game.SETTINGS.forEach(function (d) { s[d.k] = d.def; });
     return s;
   };
@@ -165,6 +165,7 @@
     var k = parseInt(s.impostors, 10);
     if (k >= 1 && k <= 3) this.settings.impostors = k;
     if (s.botLevel && Game.BOT[s.botLevel]) this.settings.botLevel = s.botLevel;
+    if (s.map === 'nave') s.map = 'nave2';   // v44 (29-11): la Nave nueva es la definitiva; la vieja ya no sale en el menú (su código se queda)
     if (s.map && MAP.DEFS[s.map]) this.settings.map = s.map;
     var self = this;
     Game.SETTINGS.forEach(function (d) { if (s.hasOwnProperty(d.k) && d.vals.indexOf(s[d.k]) >= 0) self.settings[d.k] = s[d.k]; });
