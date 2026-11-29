@@ -103,7 +103,7 @@
   }
   var CAFE_PROPS = ['cafe-mesa', 'cafe-maquina', 'cafe-papelera', 'cafe-planta'];
   function texFloor(c, r) {
-    var T = (MAP.id === 'nave2' && TEX['n2-' + r.id] && TEX['n2-' + r.id].ok && TEX['n2-' + r.id]) || (MAP.isShip() && TEX[r.id]);   // los suelos con imagen son de la Nave
+    var T = ((MAP.id === 'nave2' || MAP.id === 'nave3') && TEX['n2-' + r.id] && TEX['n2-' + r.id].ok && TEX['n2-' + r.id]) || (MAP.isShip() && TEX[r.id]);   // los suelos con imagen son de la Nave
     if (!T || !T.ok || !c.createPattern) return false;
     var pat = c.createPattern(T.img, 'repeat');
     if (!pat) return false;
@@ -143,7 +143,9 @@
   // Contorno exterior en coordenadas base. Todo lo de dentro que no es sala ni pasillo es pared maciza.
   var HULL = {
     nave: [[-15, 300], [390, -12], [1440, -12], [1580, 160], [1580, 330], [1655, 440], [1580, 550], [1600, 750], [1540, 845], [260, 845], [-15, 585]],
-    abisal: [[5, 280], [300, -20], [1340, -20], [1635, 275], [1635, 830], [1570, 900], [45, 900], [5, 860]]
+    abisal: [[5, 280], [300, -20], [1340, -20], [1635, 275], [1635, 830], [1570, 900], [45, 900], [5, 860]],
+    // Nave nueva (29-11): la punta (el Puente) arriba en el centro, los motores abajo
+    nave3: [[700, -32], [1000, -32], [1080, 96], [1610, 96], [1655, 140], [1655, 1000], [1615, 1040], [85, 1040], [45, 1000], [45, 140], [90, 96], [620, 96]]
   };
   function hullPoly() { return HULL[MAP.id] || HULL.nave; }
   function hullPath(c, rad) {
@@ -364,7 +366,7 @@
       var tw = c.measureText(label).width + 18, cx = (best[0] + best[1]) / 2, cy = r.y - F / 2;
       if (tw > best[1] - best[0] - 8) { c.font = 'bold 10px system-ui, sans-serif'; tw = c.measureText(label).width + 12; }
       if (tw > best[1] - best[0] - 4) { c.font = 'bold 13px system-ui, sans-serif'; tw = c.measureText(label).width + 18; cx = r.x + r.w / 2; }   // no cabe en ese trozo de pared: cartel centrado sobre la sala (encima de la puerta)
-      if (r.id === 'bridge' && MAP.props && MAP.props.length) { c.font = 'bold 13px system-ui, sans-serif'; tw = c.measureText(label).width + 18; cx = 1380; }   // Nave (pruebas): encima de la puerta de arriba, para dejar la pared a la pantalla grande
+      if (r.id === 'bridge' && MAP.id === 'nave2') { c.font = 'bold 13px system-ui, sans-serif'; tw = c.measureText(label).width + 18; cx = 1380; }   // Nave (pruebas): encima de la puerta de arriba, para dejar la pared a la pantalla grande
       rr(c, cx - tw / 2, cy - 9, tw, 18, 5); c.fillStyle = '#16203f'; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
       c.strokeStyle = (TH[r.id] && TH[r.id].accent) || '#7fd8ff'; c.lineWidth = 1; rr(c, cx - tw / 2 + 2.5, cy - 6.5, tw - 5, 13, 3); c.stroke();
       c.fillStyle = '#eaf6ff'; c.fillText(label, cx, cy + 0.5);
@@ -1241,14 +1243,14 @@
     MAP.corridors.forEach(function (k2) { (sk.corridor || corridor)(c, k2); });
     doors(c);
     signs(c, tr, sk);
-    placeItems(c, MAP.id === 'abisal' ? ABISAL_UNDER : NAVE_UNDER.filter(function (it) { return !(it[0] === 'rug' && it[1] > 1300 && MAP.props && MAP.props.length); }));   // Puente de la Nave (pruebas): sin alfombra vieja
+    if (MAP.id !== 'nave3') placeItems(c, MAP.id === 'abisal' ? ABISAL_UNDER : NAVE_UNDER.filter(function (it) { return !(it[0] === 'rug' && it[1] > 1300 && MAP.props && MAP.props.length); }));   // Puente de la Nave (pruebas): sin alfombra vieja
     sk.staticDecor(c);
     if (MAP.props && MAP.props.length) {   // Nave (pruebas): muebles de la lista, en orden de atrás hacia delante
       FROM_LIST = true;
       MAP.props.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (p) { drawProp(c, propTex(p.id), p.x, p.y, p.w); });
       FROM_LIST = false;
     }
-    placeItems(c, MAP.id === 'abisal' ? ABISAL_OVER : NAVE_OVER.filter(function (it) {
+    if (MAP.id !== 'nave3') placeItems(c, MAP.id === 'abisal' ? ABISAL_OVER : NAVE_OVER.filter(function (it) {
       // los detalles antiguos de las salas que ya tienen muebles de Gemini se quitan
       var x = it[1], y = it[2];
       if (it[0] === 'barrels' && x < 230 && hasProps(REACTOR_PROPS)) return false;
@@ -1292,6 +1294,38 @@
   }
 
   SKINS.nave = { background: background, exteriorStatic: exteriorStatic, exteriorAnim: exteriorAnim, floor: floor, staticDecor: staticDecor, animDecor: animDecor, theme: THEME };
+  // ---------- Nave nueva (29-11, en obras): casco con la punta arriba y los motores abajo; las salas se amueblan después ----------
+  var ENGINES3 = [205, 1495];   // centro x de cada motor (debajo de las salas de motores)
+  function exteriorStatic3(c, sk) {
+    c.lineJoin = 'round';
+    ENGINES3.forEach(function (cx) {
+      var w = 120, y0 = 1010;
+      box(c, cx - w / 2, y0, w, 100, '#39406a', 14, { lw: 4 });
+      c.fillStyle = 'rgba(255,255,255,0.10)'; c.fillRect(cx - w / 2 + 6, y0 + 40, 6, 54);
+      for (var k = 0; k < 3; k++) { c.fillStyle = OUT; c.fillRect(cx - w / 2 + 2, y0 + 44 + k * 18, w - 4, 4); c.fillStyle = '#5a66a0'; c.fillRect(cx - w / 2 + 3, y0 + 45 + k * 18, w - 6, 2); }
+      c.fillStyle = '#242a48'; c.beginPath(); c.moveTo(cx - w / 2 + 8, y0 + 100); c.lineTo(cx - w / 2 - 2, y0 + 126); c.lineTo(cx + w / 2 + 2, y0 + 126); c.lineTo(cx + w / 2 - 8, y0 + 100); c.closePath(); c.fill();
+      c.strokeStyle = OUT; c.lineWidth = 4; c.stroke();
+    });
+    hull(c, sk);
+    // ojos de buey en el blindaje de los lados
+    for (var py = 200; py <= 960; py += 110) [16, 1684].forEach(function (px) {
+      circ(c, px, py, 8, '#0a1030', 2.5); circ(c, px, py, 5.5, 'rgba(120,180,255,0.35)'); circ(c, px - 2, py - 2, 2, 'rgba(255,255,255,0.7)');
+    });
+    // antena en la punta
+    c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(850, -30); c.lineTo(850, -70); c.stroke();
+    c.strokeStyle = '#8a94c8'; c.lineWidth = 2.5; c.stroke();
+  }
+  function exteriorAnim3(c, t) {
+    ENGINES3.forEach(function (cx, k) {
+      var f = 1 + 0.18 * Math.sin(t * 22 + k * 2), y0 = 1136;
+      var g = c.createLinearGradient(0, y0, 0, y0 + 110 * f);
+      g.addColorStop(0, 'rgba(200,240,255,0.95)'); g.addColorStop(0.25, 'rgba(255,220,120,0.9)'); g.addColorStop(0.6, 'rgba(255,110,40,0.7)'); g.addColorStop(1, 'rgba(255,60,20,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(cx - 50, y0); c.quadraticCurveTo(cx, y0 + 130 * f, cx + 50, y0); c.fill();
+    });
+    circ(c, 850, -72, 5, Math.sin(t * 3) > 0 ? '#ff5050' : '#702020', 1.5);
+  }
+  SKINS.nave3 = { background: background, exteriorStatic: exteriorStatic3, exteriorAnim: exteriorAnim3, floor: floor,
+    staticDecor: function () {}, animDecor: function () {}, theme: THEME };
   root.SHIP = {
     draw: draw, SKINS: SKINS, PAD: PAD, OUT: OUT, frontProps: frontProps,
     hull: hull, inHull: inHull, hullPath: hullPath,

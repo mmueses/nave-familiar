@@ -272,9 +272,129 @@
   });   // rejilla de la Enfermería: abajo a la derecha (sitio definitivo, 28-11)
 
   var MAP = {};
-  var DEFS = { nave: DEF_NAVE, nave2: DEF_NAVE2, abisal: DEF_ABISAL };
+
+  // ---------- Nave nueva (29-11, en obras): la punta hacia arriba, Puente arriba en el centro ----------
+  // Plano aprobado por el usuario el 29-11 (16 salas). Más ancha que alta para que se vea bien en la tele.
+  // Columnas: L1 x 90–320 · L2 x 350–590 · centro x 680–1020 · R2 x 1110–1350 · R1 x 1380–1610
+  // Filas: fila 1 y 160–340 · pasillo 1 y 400–470 · fila 2 y 530–700 · pasillo 2 y 760–830 · fila 3 y 870–990
+  var DEF_NAVE3 = {
+    id: 'nave3',
+    name: 'map.nave3',
+    w: 1700,
+    h: 1030,
+    wallFace: 26,
+    charScale: 1.25,
+    props: [],   // los muebles llegarán sala por sala (fase 3); con la lista (aunque vacía) las máquinas de las tareas ya chocan
+    rooms: [
+      { id: 'bridge',     name: 'room.bridge',     x: 740,  y: 30,  w: 220, h: 140, floor: '#2f5560' },
+      { id: 'cafe',       name: 'room.cafe',       x: 690,  y: 210, w: 320, h: 170, floor: '#3b4a6b' },
+      { id: 'crew',       name: 'room.crew',       x: 90,   y: 160, w: 230, h: 180, floor: '#4a4058' },
+      { id: 'admin',      name: 'room.admin',      x: 350,  y: 160, w: 240, h: 180, floor: '#4a4a35' },
+      { id: 'security',   name: 'room.security',   x: 1110, y: 160, w: 240, h: 180, floor: '#3a3f55' },
+      { id: 'medbay',     name: 'room.medbay',     x: 1380, y: 160, w: 230, h: 180, floor: '#3e5d6e' },
+      { id: 'bath',       name: 'room.bath',       x: 90,   y: 530, w: 230, h: 170, floor: '#3f5866' },
+      { id: 'armory',     name: 'room.armory',     x: 350,  y: 530, w: 240, h: 170, floor: '#3b3550' },
+      { id: 'reactor',    name: 'room.reactor',    x: 720,  y: 520, w: 260, h: 200, floor: '#4a2f3a' },
+      { id: 'lab',        name: 'room.lab',        x: 1110, y: 530, w: 240, h: 170, floor: '#3f5e57' },
+      { id: 'green',      name: 'room.green',      x: 1380, y: 530, w: 230, h: 170, floor: '#3d5a32' },
+      { id: 'engineL',    name: 'room.engineL',    x: 90,   y: 870, w: 230, h: 120, floor: '#4a3b5c' },
+      { id: 'cargo1',     name: 'room.cargo1',     x: 350,  y: 870, w: 240, h: 120, floor: '#5c4b30' },
+      { id: 'electrical', name: 'room.electrical', x: 720,  y: 870, w: 260, h: 120, floor: '#4d4630' },
+      { id: 'cargo2',     name: 'room.cargo2',     x: 1110, y: 870, w: 240, h: 120, floor: '#5c4b30' },
+      { id: 'engineR',    name: 'room.engineR',    x: 1380, y: 870, w: 230, h: 120, floor: '#4a3b5c' }
+    ],
+    corridors: [
+      { x: 90,   y: 400, w: 1520, h: 70 },  // pasillo 1 (de lado a lado)
+      { x: 90,   y: 760, w: 1520, h: 70 },  // pasillo 2
+      { x: 810,  y: 170, w: 80,   h: 40 },  // puente -> comedor
+      { x: 810,  y: 380, w: 80,   h: 20 },  // comedor -> pasillo 1
+      { x: 320,  y: 210, w: 30,   h: 80 },  // camarotes <-> administración
+      { x: 590,  y: 250, w: 100,  h: 70 },  // administración <-> comedor
+      { x: 1010, y: 250, w: 100,  h: 70 },  // comedor <-> seguridad
+      { x: 1350, y: 210, w: 30,   h: 80 },  // seguridad <-> enfermería
+      { x: 165,  y: 340, w: 80,   h: 60 },  // camarotes -> pasillo 1
+      { x: 430,  y: 340, w: 80,   h: 60 },  // administración -> pasillo 1
+      { x: 1190, y: 340, w: 80,   h: 60 },  // seguridad -> pasillo 1
+      { x: 1455, y: 340, w: 80,   h: 60 },  // enfermería -> pasillo 1
+      { x: 165,  y: 470, w: 80,   h: 60 },  // pasillo 1 -> baños (una sola puerta)
+      { x: 430,  y: 470, w: 80,   h: 60 },  // pasillo 1 -> armería
+      { x: 810,  y: 470, w: 80,   h: 50 },  // pasillo 1 -> reactor
+      { x: 1190, y: 470, w: 80,   h: 60 },  // pasillo 1 -> laboratorio
+      { x: 1455, y: 470, w: 80,   h: 60 },  // pasillo 1 -> invernadero
+      { x: 430,  y: 700, w: 80,   h: 60 },  // armería -> pasillo 2
+      { x: 810,  y: 720, w: 80,   h: 40 },  // reactor -> pasillo 2
+      { x: 1190, y: 700, w: 80,   h: 60 },  // laboratorio -> pasillo 2
+      { x: 165,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> motor izquierdo
+      { x: 430,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> bodega 1
+      { x: 810,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> electricidad
+      { x: 1190, y: 830, w: 80,   h: 40 },  // pasillo 2 -> bodega 2
+      { x: 1455, y: 830, w: 80,   h: 40 }   // pasillo 2 -> motor derecho
+    ],
+    stations: [
+      { id: 's6',  room: 'bridge',     x: 920,  y: 70,  type: 'maze',      name: 'task.course' },
+      { id: 's7',  room: 'bridge',     x: 780,  y: 70,  type: 'memory',    name: 'task.starPairs' },
+      { id: 'em',  room: 'cafe',       x: 850,  y: 285, type: 'emergency', name: 'task.emergency', tex: 'comedor-reunion', tw: 88, dy: 15 },
+      { id: 's1',  room: 'cafe',       x: 730,  y: 245, type: 'wires',     name: 'task.wires' },
+      { id: 'k1',  room: 'crew',       x: 130,  y: 200, type: 'safe',      name: 'task.locker' },
+      { id: 'adm', room: 'admin',      x: 450,  y: 205, type: 'admin',     name: 'task.adminMap' },
+      { id: 'a1',  room: 'admin',      x: 555,  y: 205, type: 'card',      name: 'task.card' },
+      { id: 'cam', room: 'security',   x: 1200, y: 200, type: 'cameras',   name: 'task.cameras' },
+      { id: 'm1',  room: 'medbay',     x: 1440, y: 280, type: 'calibrate', name: 'task.medscan', tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true },
+      { id: 'm2',  room: 'medbay',     x: 1560, y: 184, type: 'numbers',   name: 'task.medkit', tex: 'enfermeria3-botiquin', tw: 22, dy: -14 },
+      { id: 'b1',  room: 'bath',       x: 130,  y: 570, type: 'clean',     name: 'task.mirror' },
+      { id: 'w1',  room: 'armory',     x: 470,  y: 570, type: 'asteroids', name: 'task.asteroids' },
+      { id: 'rx',  room: 'reactor',    x: 760,  y: 560, type: 'reactor',   name: 'task.reactorFix' },
+      { id: 'r1',  room: 'reactor',    x: 940,  y: 680, type: 'simon',     name: 'task.startReactor' },
+      { id: 's8',  room: 'lab',        x: 1150, y: 570, type: 'sort',      name: 'task.samples' },
+      { id: 's9',  room: 'lab',        x: 1310, y: 665, type: 'calibrate', name: 'task.scanner' },
+      { id: 'g1',  room: 'green',      x: 1420, y: 570, type: 'fill',      name: 'task.water' },
+      { id: 'g2',  room: 'green',      x: 1570, y: 665, type: 'pipes',     name: 'task.irrigation' },
+      { id: 's3',  room: 'engineL',    x: 130,  y: 905, type: 'calibrate', name: 'task.calibrateEngine' },
+      { id: 's10', room: 'cargo1',     x: 390,  y: 905, type: 'safe',      name: 'task.safe', tex: 'almacen2-caja', tw: 22, dy: 0 },
+      { id: 'lt',  room: 'electrical', x: 760,  y: 905, type: 'lights',    name: 'task.lights' },
+      { id: 'e1',  room: 'electrical', x: 940,  y: 960, type: 'wires',     name: 'task.electricWires' },
+      { id: 's11', room: 'cargo2',     x: 1310, y: 905, type: 'download',  name: 'task.fuel' },
+      { id: 's5',  room: 'engineR',    x: 1570, y: 905, type: 'fill',      name: 'task.fuelEngine' }
+    ],
+    vents: [
+      { id: 'vK',  net: 'A', x: 285,  y: 305 }, { id: 'vBa', net: 'A', x: 285,  y: 670 }, { id: 'vEL', net: 'A', x: 285,  y: 965 },
+      { id: 'vAd', net: 'B', x: 385,  y: 305 }, { id: 'vAr', net: 'B', x: 555,  y: 670 }, { id: 'vC1', net: 'B', x: 555,  y: 965 },
+      { id: 'vS',  net: 'C', x: 1315, y: 305 }, { id: 'vL',  net: 'C', x: 1145, y: 670 }, { id: 'vC2', net: 'C', x: 1145, y: 965 },
+      { id: 'vM',  net: 'D', x: 1575, y: 305 }, { id: 'vG',  net: 'D', x: 1415, y: 670 }, { id: 'vER', net: 'D', x: 1415, y: 965 },
+      { id: 'vB',  net: 'E', x: 935,  y: 140 }, { id: 'vR',  net: 'E', x: 945,  y: 560 }, { id: 'vEl', net: 'E', x: 945,  y: 905 }
+    ],
+    cameras: [
+      { id: 'c1', x: 500,  y: 435, room: 'hall' }, { id: 'c2', x: 1200, y: 435, room: 'hall' },
+      { id: 'c3', x: 850,  y: 795, room: 'hall' }, { id: 'c4', x: 850,  y: 620, room: 'reactor' },
+      { id: 'c5', x: 470,  y: 620, room: 'armory' }, { id: 'c6', x: 1230, y: 930, room: 'cargo2' }
+    ],
+    labels: {
+      bridge: [850, 50], cafe: [850, 230], crew: [205, 180], admin: [470, 180], security: [1230, 180], medbay: [1495, 180],
+      bath: [205, 550], armory: [470, 550], reactor: [850, 540], lab: [1230, 550], green: [1495, 550],
+      engineL: [205, 890], cargo1: [470, 890], electrical: [850, 890], cargo2: [1230, 890], engineR: [1495, 890]
+    },
+    spawn: { x: 850, y: 335, r: 55 },
+    nodes: {
+      bridge: [850, 110], cafe: [850, 295], crew: [205, 255], admin: [470, 255], security: [1230, 255], medbay: [1495, 255],
+      bath: [205, 615], armory: [470, 615], reactor: [850, 620], lab: [1230, 615], green: [1495, 615],
+      engineL: [205, 930], cargo1: [470, 930], electrical: [850, 930], cargo2: [1230, 930], engineR: [1495, 930],
+      h1a: [205, 435], h1b: [470, 435], h1c: [850, 435], h1d: [1230, 435], h1e: [1495, 435],
+      h2a: [205, 795], h2b: [470, 795], h2c: [850, 795], h2d: [1230, 795], h2e: [1495, 795]
+    },
+    edges: [
+      ['bridge', 'cafe'], ['cafe', 'h1c'], ['crew', 'admin'], ['admin', 'cafe'], ['cafe', 'security'], ['security', 'medbay'],
+      ['crew', 'h1a'], ['admin', 'h1b'], ['security', 'h1d'], ['medbay', 'h1e'],
+      ['h1a', 'h1b'], ['h1b', 'h1c'], ['h1c', 'h1d'], ['h1d', 'h1e'],
+      ['h1a', 'bath'], ['h1b', 'armory'], ['h1c', 'reactor'], ['h1d', 'lab'], ['h1e', 'green'],
+      ['armory', 'h2b'], ['reactor', 'h2c'], ['lab', 'h2d'],
+      ['h2a', 'h2b'], ['h2b', 'h2c'], ['h2c', 'h2d'], ['h2d', 'h2e'],
+      ['h2a', 'engineL'], ['h2b', 'cargo1'], ['h2c', 'electrical'], ['h2d', 'cargo2'], ['h2e', 'engineR']
+    ]
+  };
+
+  var DEFS = { nave: DEF_NAVE, nave2: DEF_NAVE2, nave3: DEF_NAVE3, abisal: DEF_ABISAL };
   MAP.DEFS = DEFS;
-  MAP.IDS = ['nave', 'nave2', 'abisal'];
+  MAP.IDS = ['nave', 'nave2', 'nave3', 'abisal'];
   MAP.TASK_TYPES = ['wires', 'numbers', 'download', 'calibrate', 'card', 'asteroids', 'simon', 'pipes', 'memory', 'fill', 'clean', 'maze', 'sort', 'safe'];
 
   MAP.inRect = function (x, y) {
@@ -466,7 +586,7 @@
   // Cambia de mapa. Todos los archivos usan el mismo objeto MAP, así que basta con rellenarlo.
   // Los mapas se diseñan a escala 1 ("base") y se agrandan al usarlos (SCALE). El dibujo se hace en coordenadas base
   // con el lienzo agrandado (MAP.withBase), así que todo se ve igual pero más grande que los personajes.
-  var SCALE = { nave: 1.3, nave2: 1.3, abisal: 1.3 };
+  var SCALE = { nave: 1.3, nave2: 1.3, nave3: 1.3, abisal: 1.3 };
   function sc(v, k) { return Math.round(v * k); }
   function scaleDef(d, k) {
     function R(r) { var o = {}; for (var q in r) o[q] = r[q]; o.x = sc(r.x, k); o.y = sc(r.y, k); if (r.w != null) { o.w = sc(r.w, k); o.h = sc(r.h, k); } return o; }
@@ -610,7 +730,7 @@
     try { return fn(); } finally { load(cur); MAP.scale = k; }
   };
   // ¿Es una de las dos naves? (se dibujan igual)
-  MAP.isShip = function () { return MAP.id === 'nave' || MAP.id === 'nave2'; };
+  MAP.isShip = function () { return MAP.id === 'nave' || MAP.id === 'nave2' || MAP.id === 'nave3'; };
   MAP.use('nave');
 
   root.NAVE_MAP = MAP;
