@@ -56,7 +56,7 @@
   tex('n3-pared', 'img/mapas/nave3-pared.webp?v=1', -1);
   tex('n3-pasillo', 'img/mapas/nave3-pasillo.webp?v=1', 200);
   tex('n3-sala', 'img/mapas/nave3-sala.webp?v=1', 180);
-  tex('puente4-frente', 'img/mapas/nave-puente4-frente.webp?v=1', -1);
+  tex('puente4-frente', 'img/mapas/nave-puente4-frente.webp?v=2', -1);
   ['consola', 'lateral', 'lateral-d', 'asiento'].forEach(function (n) { prop('puente4-' + n, 'nave-puente4-' + n + '.webp'); });
   ['cama', 'escaner', 'armario', 'gotero', 'mesa', 'carrito'].forEach(function (n) { prop('enfermeria-' + n, 'nave-enfermeria-' + n + '.webp'); });
   ['mesa', 'silla', 'servidor', 'archivador', 'cafe', 'taquilla'].forEach(function (n) { prop('seguridad-' + n, 'nave-seguridad-' + n + '.webp'); });
@@ -1329,7 +1329,7 @@
     var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff, cx = o.cx, cy = o.cy, off = o.W + R3.hullOff;
     var bx = o.BW / 2 + off, top = o.BT - R3.hullOff, sh = o.BT + 0.28 * o.BH, a0 = Math.asin(bx / Rh), pts = [], n = 120, k;
     for (k = 0; k <= n; k++) { var a = a0 + (Math.PI * 2 - 2 * a0) * k / n; pts.push([cx + Rh * Math.sin(a), cy - Rh * Math.cos(a)]); }
-    pts.push([cx - bx, sh + 10], [cx - o.BW * 0.3 - off * 0.6, top], [cx + o.BW * 0.3 + off * 0.6, top], [cx + bx, sh + 10]);   // carcasa del Puente, siguiendo la pared del frente
+    pts.push([cx - bx, sh + 10], [cx - o.BW * 0.36 - off * 0.6, top], [cx + o.BW * 0.36 + off * 0.6, top], [cx + bx, sh + 10]);   // carcasa del Puente, siguiendo la pared del frente
     return pts;
   }
   var ENG3 = [150, 165, 180, 195, 210];
@@ -1453,7 +1453,7 @@
     // Puente: dibujo hexagonal en el suelo (como en el modelo)
     var br = MAP.room('bridge');
     if (br) {
-      var hx = o.cx, hy = (br.y + br.y + br.h) / 2 + 22, hw = 112, hh = 52;
+      var hx = o.cx, hy = (br.y + br.y + br.h) / 2 + 26, hw = 150, hh = 50;
       c.beginPath(); c.moveTo(hx - hw, hy); c.lineTo(hx - hw + 40, hy - hh); c.lineTo(hx + hw - 40, hy - hh); c.lineTo(hx + hw, hy); c.lineTo(hx + hw - 40, hy + hh); c.lineTo(hx - hw + 40, hy + hh); c.closePath();
       c.lineWidth = 7; c.strokeStyle = 'rgba(150,170,210,0.22)'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,30,0.45)'; c.stroke();
     }
@@ -1486,7 +1486,7 @@
   }
   // Pared del frente del Puente (C1b): detrás de sus 3 cristales (huecos en la imagen) pasan estrellas; en el grande, un mapa de rutas
   // que se mueve. Se pinta en cada fotograma: primero lo de detrás, luego la imagen encima. Huecos en fracciones de la imagen.
-  var GLASS3 = [[0.07, 0.20, 0.19, 0.80], [0.81, 0.20, 0.93, 0.80], [0.30, 0.22, 0.70, 0.68]];
+  var GLASS3 = [[0.05, 0.20, 0.14, 0.80], [0.86, 0.20, 0.95, 0.80], [0.215, 0.22, 0.785, 0.68]];   // imagen ensanchada (29-11): cristal grande más apaisado
   function bridgeFront3(c, t) {
     var br = MAP.room('bridge'), T = TEX['puente4-frente']; if (!br || !br.front || !T || !T.ok) return;
     var f = br.front, i, j;

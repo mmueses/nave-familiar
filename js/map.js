@@ -279,7 +279,7 @@
   // Las salas y pasillos tienen forma ('poly' con puntos o 'ring' anillo); x, y, w, h es solo su caja (para etiquetas, bots…).
   var DEF_NAVE3 = (function () {
     var CX = 700, CY = 1040, W = 18;
-    var BT = 80, BW = 300, BH = 201;   // Puente: imagen de la pared del frente (C1b) arriba del todo; su borde de abajo marca el suelo
+    var BT = 80, BW = 380, BH = 183;   // Puente: imagen de la pared del frente (C1b) arriba del todo; su borde de abajo marca el suelo
     var R = { core: 100, c1a: 118, c1b: 188, ina: 206, inb: 356, c2a: 374, c2b: 444, outa: 462, outb: 612, hull: 630 };
     function rad(a) { return a * Math.PI / 180; }
     function P(r, a) { return [Math.round((CX + r * Math.sin(rad(a))) * 10) / 10, Math.round((CY - r * Math.cos(rad(a))) * 10) / 10]; }
@@ -312,8 +312,9 @@
     // Puente: sobresale arriba, fuera del círculo
     var by = CY - Math.sqrt(R.outb * R.outb - 53 * 53) - W;   // su borde de abajo queda a una pared de las salas de fuera
     var fy = BT + 0.87 * BH + 2, wy = BT + 0.993 * BH + 2;   // suelo del Puente: debajo de la pared del frente y de sus dos alas en diagonal
-    rooms.push(poly('bridge', 'room.bridge', [[CX - 150, by], [CX - 150, wy], [CX - 87, fy], [CX + 87, fy], [CX + 150, wy], [CX + 150, by]], '#2f5560',
-      { lx: CX + 92, ly: by - 16, mid: [CX, by - 30], front: { x: CX - BW / 2, y: BT, w: BW, h: BH } }));
+    var bw = BW / 2, bi = bw - 0.16 * BW;   // ancho de las alas en diagonal: 0,16 del ancho de la imagen
+    rooms.push(poly('bridge', 'room.bridge', [[CX - bw, by], [CX - bw, wy], [CX - bi, fy], [CX + bi, fy], [CX + bw, wy], [CX + bw, by]], '#2f5560',
+      { lx: CX + 120, ly: by - 16, mid: [CX, by - 30], front: { x: CX - BW / 2, y: BT, w: BW, h: BH } }));
     // Reactor: círculo del centro
     var core = []; for (var k = 0; k < 48; k++) core.push(P(R.core, k * 7.5));
     rooms.push(poly('reactor', 'room.reactor', core, '#4a2f3a', { lx: CX, ly: CY + 84, mid: [CX, CY] }));
@@ -344,8 +345,8 @@
     // Tareas
     function st(id, room, r, a, type, name, extra) { var p = P(r, a), o = { id: id, room: room, x: p[0], y: p[1], type: type, name: name }; for (var q in extra || {}) o[q] = extra[q]; return o; }
     var stations = [
-      { id: 's6', room: 'bridge', x: CX, y: fy + 112, type: 'maze', name: 'task.course', tex: 'puente4-consola', tw: 140, dy: -6 },
-      { id: 's7', room: 'bridge', x: CX - 120, y: wy + 94, type: 'memory', name: 'task.starPairs', tex: 'puente4-lateral', tw: 50, dy: -4 },
+      { id: 's6', room: 'bridge', x: CX, y: fy + 118, type: 'maze', name: 'task.course', tex: 'puente4-consola', tw: 160, dy: -6 },
+      { id: 's7', room: 'bridge', x: CX - bw + 32, y: wy + 98, type: 'memory', name: 'task.starPairs', tex: 'puente4-lateral', tw: 54, dy: -4 },
       st('em', 'cafe', 300, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
       st('s1', 'cafe', 320, -30, 'wires', 'task.wires'),
       st('m1', 'medbay', 290, 78, 'calibrate', 'task.medscan', { tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true }),
@@ -397,8 +398,8 @@
     return {
       id: 'nave3', name: 'map.nave3', w: 1400, h: 1740, wallFace: 26, charScale: 1.25,
       props: [
-        { id: 'puente4-lateral-d', x: CX + 120, y: wy + 90, w: 50 },   // consola de la derecha (la de la izquierda en espejo)
-        { id: 'puente4-asiento', x: CX, y: fy + 92, w: 26 }            // asiento del capitán, dentro de la consola curva
+        { id: 'puente4-lateral-d', x: CX + bw - 32, y: wy + 94, w: 54 },   // consola de la derecha (la de la izquierda en espejo)
+        { id: 'puente4-asiento', x: CX, y: fy + 100, w: 28 }            // asiento del capitán, dentro de la consola curva
       ],
       round: { cx: CX, cy: CY, W: W, R: R, bridgeY: by, BT: BT, BW: BW, BH: BH }, doors: doors,
       rooms: rooms, corridors: corridors, stations: stations, vents: vents, cameras: cameras, labels: labels,
