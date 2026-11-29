@@ -273,139 +273,158 @@
 
   var MAP = {};
 
-  // ---------- Nave nueva (29-11, en obras): la punta hacia arriba, Puente arriba en el centro ----------
-  // Plano aprobado por el usuario el 29-11 (16 salas). Más ancha que alta para que se vea bien en la tele.
-  // Columnas: L1 x 90–320 · L2 x 350–590 · centro x 680–1020 · R2 x 1110–1350 · R1 x 1380–1610
-  // Filas: fila 1 y 160–340 · pasillo 1 y 400–470 · fila 2 y 530–700 · pasillo 2 y 760–830 · fila 3 y 870–990
-  var DEF_NAVE3 = {
-    id: 'nave3',
-    name: 'map.nave3',
-    w: 1700,
-    h: 1030,
-    wallFace: 26,
-    charScale: 1.25,
-    props: [],   // los muebles llegarán sala por sala (fase 3); con la lista (aunque vacía) las máquinas de las tareas ya chocan
-    rooms: [
-      { id: 'bridge',     name: 'room.bridge',     x: 740,  y: 30,  w: 220, h: 140, floor: '#2f5560' },
-      { id: 'cafe',       name: 'room.cafe',       x: 690,  y: 210, w: 320, h: 170, floor: '#3b4a6b' },
-      { id: 'crew',       name: 'room.crew',       x: 90,   y: 160, w: 230, h: 180, floor: '#4a4058' },
-      { id: 'admin',      name: 'room.admin',      x: 350,  y: 160, w: 240, h: 180, floor: '#4a4a35' },
-      { id: 'security',   name: 'room.security',   x: 1110, y: 160, w: 240, h: 180, floor: '#3a3f55' },
-      { id: 'medbay',     name: 'room.medbay',     x: 1380, y: 160, w: 230, h: 180, floor: '#3e5d6e' },
-      { id: 'bath',       name: 'room.bath',       x: 90,   y: 530, w: 230, h: 170, floor: '#3f5866' },
-      { id: 'armory',     name: 'room.armory',     x: 350,  y: 530, w: 240, h: 170, floor: '#3b3550' },
-      { id: 'reactor',    name: 'room.reactor',    x: 720,  y: 520, w: 260, h: 200, floor: '#4a2f3a' },
-      { id: 'lab',        name: 'room.lab',        x: 1110, y: 530, w: 240, h: 170, floor: '#3f5e57' },
-      { id: 'green',      name: 'room.green',      x: 1380, y: 530, w: 230, h: 170, floor: '#3d5a32' },
-      { id: 'engineL',    name: 'room.engineL',    x: 90,   y: 870, w: 230, h: 120, floor: '#4a3b5c' },
-      { id: 'cargo1',     name: 'room.cargo1',     x: 350,  y: 870, w: 240, h: 120, floor: '#5c4b30' },
-      { id: 'electrical', name: 'room.electrical', x: 720,  y: 870, w: 260, h: 120, floor: '#4d4630' },
-      { id: 'cargo2',     name: 'room.cargo2',     x: 1110, y: 870, w: 240, h: 120, floor: '#5c4b30' },
-      { id: 'engineR',    name: 'room.engineR',    x: 1380, y: 870, w: 230, h: 120, floor: '#4a3b5c' }
-    ],
-    corridors: [
-      { x: 90,   y: 400, w: 1520, h: 70 },  // pasillo 1 (de lado a lado)
-      { x: 90,   y: 760, w: 1520, h: 70 },  // pasillo 2
-      { x: 810,  y: 170, w: 80,   h: 40 },  // puente -> comedor
-      { x: 810,  y: 380, w: 80,   h: 20 },  // comedor -> pasillo 1
-      { x: 320,  y: 210, w: 30,   h: 80 },  // camarotes <-> administración
-      { x: 590,  y: 250, w: 100,  h: 70 },  // administración <-> comedor
-      { x: 1010, y: 250, w: 100,  h: 70 },  // comedor <-> seguridad
-      { x: 1350, y: 210, w: 30,   h: 80 },  // seguridad <-> enfermería
-      { x: 165,  y: 340, w: 80,   h: 60 },  // camarotes -> pasillo 1
-      { x: 430,  y: 340, w: 80,   h: 60 },  // administración -> pasillo 1
-      { x: 1190, y: 340, w: 80,   h: 60 },  // seguridad -> pasillo 1
-      { x: 1455, y: 340, w: 80,   h: 60 },  // enfermería -> pasillo 1
-      { x: 165,  y: 470, w: 80,   h: 60 },  // pasillo 1 -> baños (una sola puerta)
-      { x: 430,  y: 470, w: 80,   h: 60 },  // pasillo 1 -> armería
-      { x: 810,  y: 470, w: 80,   h: 50 },  // pasillo 1 -> reactor
-      { x: 1190, y: 470, w: 80,   h: 60 },  // pasillo 1 -> laboratorio
-      { x: 1455, y: 470, w: 80,   h: 60 },  // pasillo 1 -> invernadero
-      { x: 430,  y: 700, w: 80,   h: 60 },  // armería -> pasillo 2
-      { x: 810,  y: 720, w: 80,   h: 40 },  // reactor -> pasillo 2
-      { x: 1190, y: 700, w: 80,   h: 60 },  // laboratorio -> pasillo 2
-      { x: 165,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> motor izquierdo
-      { x: 430,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> bodega 1
-      { x: 810,  y: 830, w: 80,   h: 40 },  // pasillo 2 -> electricidad
-      { x: 1190, y: 830, w: 80,   h: 40 },  // pasillo 2 -> bodega 2
-      { x: 1455, y: 830, w: 80,   h: 40 }   // pasillo 2 -> motor derecho
-    ],
-    stations: [
-      { id: 's6',  room: 'bridge',     x: 920,  y: 70,  type: 'maze',      name: 'task.course' },
-      { id: 's7',  room: 'bridge',     x: 780,  y: 70,  type: 'memory',    name: 'task.starPairs' },
-      { id: 'em',  room: 'cafe',       x: 850,  y: 285, type: 'emergency', name: 'task.emergency', tex: 'comedor-reunion', tw: 88, dy: 15 },
-      { id: 's1',  room: 'cafe',       x: 730,  y: 245, type: 'wires',     name: 'task.wires' },
-      { id: 'k1',  room: 'crew',       x: 130,  y: 200, type: 'safe',      name: 'task.locker' },
-      { id: 'adm', room: 'admin',      x: 450,  y: 205, type: 'admin',     name: 'task.adminMap' },
-      { id: 'a1',  room: 'admin',      x: 555,  y: 205, type: 'card',      name: 'task.card' },
-      { id: 'cam', room: 'security',   x: 1200, y: 200, type: 'cameras',   name: 'task.cameras' },
-      { id: 'm1',  room: 'medbay',     x: 1440, y: 280, type: 'calibrate', name: 'task.medscan', tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true },
-      { id: 'm2',  room: 'medbay',     x: 1560, y: 184, type: 'numbers',   name: 'task.medkit', tex: 'enfermeria3-botiquin', tw: 22, dy: -14 },
-      { id: 'b1',  room: 'bath',       x: 130,  y: 570, type: 'clean',     name: 'task.mirror' },
-      { id: 'w1',  room: 'armory',     x: 470,  y: 570, type: 'asteroids', name: 'task.asteroids' },
-      { id: 'rx',  room: 'reactor',    x: 760,  y: 560, type: 'reactor',   name: 'task.reactorFix' },
-      { id: 'r1',  room: 'reactor',    x: 940,  y: 680, type: 'simon',     name: 'task.startReactor' },
-      { id: 's8',  room: 'lab',        x: 1150, y: 570, type: 'sort',      name: 'task.samples' },
-      { id: 's9',  room: 'lab',        x: 1310, y: 665, type: 'calibrate', name: 'task.scanner' },
-      { id: 'g1',  room: 'green',      x: 1420, y: 570, type: 'fill',      name: 'task.water' },
-      { id: 'g2',  room: 'green',      x: 1570, y: 665, type: 'pipes',     name: 'task.irrigation' },
-      { id: 's3',  room: 'engineL',    x: 130,  y: 905, type: 'calibrate', name: 'task.calibrateEngine' },
-      { id: 's10', room: 'cargo1',     x: 390,  y: 905, type: 'safe',      name: 'task.safe', tex: 'almacen2-caja', tw: 22, dy: 0 },
-      { id: 'lt',  room: 'electrical', x: 760,  y: 905, type: 'lights',    name: 'task.lights' },
-      { id: 'e1',  room: 'electrical', x: 940,  y: 960, type: 'wires',     name: 'task.electricWires' },
-      { id: 's11', room: 'cargo2',     x: 1310, y: 905, type: 'download',  name: 'task.fuel' },
-      { id: 's5',  room: 'engineR',    x: 1570, y: 905, type: 'fill',      name: 'task.fuelEngine' }
-    ],
-    vents: [
-      { id: 'vK',  net: 'A', x: 285,  y: 305 }, { id: 'vBa', net: 'A', x: 285,  y: 670 }, { id: 'vEL', net: 'A', x: 285,  y: 965 },
-      { id: 'vAd', net: 'B', x: 385,  y: 305 }, { id: 'vAr', net: 'B', x: 555,  y: 670 }, { id: 'vC1', net: 'B', x: 555,  y: 965 },
-      { id: 'vS',  net: 'C', x: 1315, y: 305 }, { id: 'vL',  net: 'C', x: 1145, y: 670 }, { id: 'vC2', net: 'C', x: 1145, y: 965 },
-      { id: 'vM',  net: 'D', x: 1575, y: 305 }, { id: 'vG',  net: 'D', x: 1415, y: 670 }, { id: 'vER', net: 'D', x: 1415, y: 965 },
-      { id: 'vB',  net: 'E', x: 935,  y: 140 }, { id: 'vR',  net: 'E', x: 945,  y: 560 }, { id: 'vEl', net: 'E', x: 945,  y: 905 }
-    ],
-    cameras: [
-      { id: 'c1', x: 500,  y: 435, room: 'hall' }, { id: 'c2', x: 1200, y: 435, room: 'hall' },
-      { id: 'c3', x: 850,  y: 795, room: 'hall' }, { id: 'c4', x: 850,  y: 620, room: 'reactor' },
-      { id: 'c5', x: 470,  y: 620, room: 'armory' }, { id: 'c6', x: 1230, y: 930, room: 'cargo2' }
-    ],
-    labels: {
-      bridge: [850, 50], cafe: [850, 230], crew: [205, 180], admin: [470, 180], security: [1230, 180], medbay: [1495, 180],
-      bath: [205, 550], armory: [470, 550], reactor: [850, 540], lab: [1230, 550], green: [1495, 550],
-      engineL: [205, 890], cargo1: [470, 890], electrical: [850, 890], cargo2: [1230, 890], engineR: [1495, 890]
-    },
-    spawn: { x: 850, y: 335, r: 55 },
-    nodes: {
-      bridge: [850, 110], cafe: [850, 295], crew: [205, 255], admin: [470, 255], security: [1230, 255], medbay: [1495, 255],
-      bath: [205, 615], armory: [470, 615], reactor: [850, 620], lab: [1230, 615], green: [1495, 615],
-      engineL: [205, 930], cargo1: [470, 930], electrical: [850, 930], cargo2: [1230, 930], engineR: [1495, 930],
-      h1a: [205, 435], h1b: [470, 435], h1c: [850, 435], h1d: [1230, 435], h1e: [1495, 435],
-      h2a: [205, 795], h2b: [470, 795], h2c: [850, 795], h2d: [1230, 795], h2e: [1495, 795]
-    },
-    edges: [
-      ['bridge', 'cafe'], ['cafe', 'h1c'], ['crew', 'admin'], ['admin', 'cafe'], ['cafe', 'security'], ['security', 'medbay'],
-      ['crew', 'h1a'], ['admin', 'h1b'], ['security', 'h1d'], ['medbay', 'h1e'],
-      ['h1a', 'h1b'], ['h1b', 'h1c'], ['h1c', 'h1d'], ['h1d', 'h1e'],
-      ['h1a', 'bath'], ['h1b', 'armory'], ['h1c', 'reactor'], ['h1d', 'lab'], ['h1e', 'green'],
-      ['armory', 'h2b'], ['reactor', 'h2c'], ['lab', 'h2d'],
-      ['h2a', 'h2b'], ['h2b', 'h2c'], ['h2c', 'h2d'], ['h2d', 'h2e'],
-      ['h2a', 'engineL'], ['h2b', 'cargo1'], ['h2c', 'electrical'], ['h2d', 'cargo2'], ['h2e', 'engineR']
-    ]
-  };
+  // ---------- Nave nueva redonda (29-11, en obras) ----------
+  // Diseño propio aprobado por el usuario: casco redondo, reactor en el centro, salas en anillos que llegan al casco,
+  // paredes del mismo grosor en todas partes (W) y el Puente sobresaliendo arriba. Ángulos: 0 = arriba, en el sentido del reloj.
+  // Las salas y pasillos tienen forma ('poly' con puntos o 'ring' anillo); x, y, w, h es solo su caja (para etiquetas, bots…).
+  var DEF_NAVE3 = (function () {
+    var CX = 700, CY = 860, W = 18;
+    var R = { core: 100, c1a: 118, c1b: 188, ina: 206, inb: 356, c2a: 374, c2b: 444, outa: 462, outb: 612, hull: 630 };
+    function rad(a) { return a * Math.PI / 180; }
+    function P(r, a) { return [Math.round((CX + r * Math.sin(rad(a))) * 10) / 10, Math.round((CY - r * Math.cos(rad(a))) * 10) / 10]; }
+    // sector de anillo entre r1 y r2; sus lados son rectas paralelas a los rayos a1 y a2, a la distancia d1 y d2 de ellos
+    function sector(r1, r2, a1, d1, a2, d2) {
+      var pts = [], n = 40, k, b1o = a1 + Math.asin(d1 / r2) * 180 / Math.PI, b2o = a2 - Math.asin(d2 / r2) * 180 / Math.PI;
+      var b1i = a1 + Math.asin(d1 / r1) * 180 / Math.PI, b2i = a2 - Math.asin(d2 / r1) * 180 / Math.PI;
+      for (k = 0; k <= n; k++) pts.push(P(r2, b1o + (b2o - b1o) * k / n));
+      for (k = 0; k <= n; k++) pts.push(P(r1, b2i - (b2i - b1i) * k / n));
+      return pts;
+    }
+    // banda recta a lo largo del rayo a (de r1 a r2), de media anchura h
+    function band(r1, r2, a, h) {
+      var ux = Math.sin(rad(a)), uy = -Math.cos(rad(a)), px = -uy, py = ux;
+      function q(r, s) { return [Math.round((CX + ux * r + px * s) * 10) / 10, Math.round((CY + uy * r + py * s) * 10) / 10]; }
+      return [q(r1, -h), q(r2, -h), q(r2, h), q(r1, h)];
+    }
+    function box(pts) {
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      pts.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+      return { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) };
+    }
+    function poly(id, name, pts, floor, extra) {
+      var o = box(pts); o.id = id; o.name = name; o.shape = 'poly'; o.pts = pts; o.floor = floor;
+      for (var k in extra || {}) o[k] = extra[k];
+      return o;
+    }
+    function ring(r1, r2) { return { shape: 'ring', cx: CX, cy: CY, r1: r1, r2: r2, x: CX - r2, y: CY - r2, w: 2 * r2, h: 2 * r2 }; }
+    var rooms = [], corridors = [], doors = [];
+    // Puente: sobresale arriba, fuera del círculo
+    var by = CY - Math.sqrt(R.outb * R.outb - 53 * 53) - W;   // su borde de abajo queda a una pared de las salas de fuera
+    rooms.push(poly('bridge', 'room.bridge', [[CX - 150, by], [CX - 150, 150], [CX - 100, 100], [CX + 100, 100], [CX + 150, 150], [CX + 150, by]], '#2f5560',
+      { lx: CX, ly: 128, mid: [CX, 190] }));
+    // Reactor: círculo del centro
+    var core = []; for (var k = 0; k < 48; k++) core.push(P(R.core, k * 7.5));
+    rooms.push(poly('reactor', 'room.reactor', core, '#4a2f3a', { lx: CX, ly: CY + 84, mid: [CX, CY] }));
+    // Anillo de dentro: 4 salas en cuña entre los pasillos en diagonal (media anchura 35 + pared)
+    [['cafe', 'room.cafe', 0, '#3b4a6b'], ['medbay', 'room.medbay', 90, '#3e5d6e'], ['electrical', 'room.electrical', 180, '#4d4630'], ['lab', 'room.lab', 270, '#3f5e57']].forEach(function (s) {
+      var m = s[2], pts = sector(R.ina, R.inb, m - 45, 35 + W, m + 45, 35 + W), c = P((R.ina + R.inb) / 2, m), l = P(R.inb - 26, m);
+      rooms.push(poly(s[0], s[1], pts, s[3], { lx: l[0], ly: l[1], mid: c, ang: m, ring: 'in' }));
+    });
+    // Anillo de fuera: 10 salas hasta el casco; a los lados del pasillo del Puente dejan una pared
+    var OUTER = [['admin', 'room.admin', '#4a4a35'], ['security', 'room.security', '#3a3f55'], ['armory', 'room.armory', '#3b3550'], ['cargo2', 'room.cargo2', '#5c4b30'],
+      ['engineR', 'room.engineR', '#4a3b5c'], ['engineL', 'room.engineL', '#4a3b5c'], ['cargo1', 'room.cargo1', '#5c4b30'], ['green', 'room.green', '#3d5a32'],
+      ['bath', 'room.bath', '#3f5866'], ['crew', 'room.crew', '#4a4058']];
+    OUTER.forEach(function (s, i) {
+      var a1 = i * 36, a2 = a1 + 36, d1 = i === 0 ? 35 + W : W / 2, d2 = i === 9 ? 35 + W : W / 2;
+      var m = a1 + 18, c = P((R.outa + R.outb) / 2, m), l = P(R.outb - 20, m - 6);
+      rooms.push(poly(s[0], s[1], sector(R.outa, R.outb, a1, d1, a2, d2), s[2], { lx: l[0], ly: l[1], mid: c, ang: m, ring: 'out' }));
+    });
+    // Pasillos: dos anillos, 4 en diagonal y el recto hasta el Puente
+    corridors.push(ring(R.c1a, R.c1b), ring(R.c2a, R.c2b));
+    [45, 135, 225, 315].forEach(function (a) { var b = band(R.c1b - 8, R.c2a + 8, a, 35); corridors.push(poly(null, null, b)); });
+    corridors.push(poly(null, null, band(R.c2b - 8, CY - by + 8, 0, 35)));
+    // Puertas (huecos en las paredes): se pueden pisar
+    function door(r1, r2, a, h) { var b = band(r1, r2, a, h || 30); var o = poly(null, null, b, null, { door: true, ang: a, r: (r1 + r2) / 2 }); corridors.push(o); doors.push(o); }
+    door(R.core - 8, R.c1a + 8, 90); door(R.core - 8, R.c1a + 8, 270);           // reactor
+    door(R.c1b - 8, R.ina + 8, 0); door(R.c1b - 8, R.ina + 8, 180);             // comedor y electricidad al anillo del reactor
+    [0, 90, 180, 270].forEach(function (a) { door(R.inb - 8, R.c2a + 8, a); });  // salas de dentro al anillo del medio
+    for (var j = 0; j < 10; j++) door(R.c2b - 8, R.outa + 8, j * 36 + 18);       // salas de fuera al anillo del medio
+    // Tareas
+    function st(id, room, r, a, type, name, extra) { var p = P(r, a), o = { id: id, room: room, x: p[0], y: p[1], type: type, name: name }; for (var q in extra || {}) o[q] = extra[q]; return o; }
+    var stations = [
+      { id: 's6', room: 'bridge', x: CX + 88, y: 168, type: 'maze', name: 'task.course' },
+      { id: 's7', room: 'bridge', x: CX - 88, y: 168, type: 'memory', name: 'task.starPairs' },
+      st('em', 'cafe', 300, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
+      st('s1', 'cafe', 320, -30, 'wires', 'task.wires'),
+      st('m1', 'medbay', 290, 78, 'calibrate', 'task.medscan', { tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true }),
+      st('m2', 'medbay', 300, 108, 'numbers', 'task.medkit'),
+      st('lt', 'electrical', 300, 160, 'lights', 'task.lights'),
+      st('e1', 'electrical', 300, 200, 'wires', 'task.electricWires'),
+      st('s8', 'lab', 300, 252, 'sort', 'task.samples'),
+      st('s9', 'lab', 300, 288, 'calibrate', 'task.scanner'),
+      st('rx', 'reactor', 62, 300, 'reactor', 'task.reactorFix'),
+      st('r1', 'reactor', 62, 60, 'simon', 'task.startReactor'),
+      st('adm', 'admin', 520, 9, 'admin', 'task.adminMap'),
+      st('a1', 'admin', 520, 28, 'card', 'task.card'),
+      st('cam', 'security', 520, 63, 'cameras', 'task.cameras'),
+      st('w1', 'armory', 520, 99, 'asteroids', 'task.asteroids'),
+      st('s11', 'cargo2', 520, 135, 'download', 'task.fuel'),
+      st('s5', 'engineR', 520, 171, 'fill', 'task.fuelEngine'),
+      st('s3', 'engineL', 520, 207, 'calibrate', 'task.calibrateEngine'),
+      st('s10', 'cargo1', 520, 243, 'safe', 'task.safe', { tex: 'almacen2-caja', tw: 22, dy: 0 }),
+      st('g1', 'green', 520, 261, 'fill', 'task.water'),
+      st('g2', 'green', 520, 280, 'pipes', 'task.irrigation'),
+      st('b1', 'bath', 520, 315, 'clean', 'task.mirror'),
+      st('k1', 'crew', 520, 351, 'safe', 'task.locker')
+    ];
+    // Rejillas (5 redes de 3)
+    function vt(id, net, r, a) { var p = P(r, a); return { id: id, net: net, x: p[0], y: p[1] }; }
+    var vents = [
+      vt('vK', 'A', 500, 333), vt('vBa', 'A', 500, 297), vt('vL', 'A', 245, 252),
+      vt('vG', 'B', 500, 270), vt('vC1', 'B', 500, 225), vt('vEL', 'B', 500, 189),
+      vt('vAd', 'C', 580, 32), vt('vS', 'C', 500, 45), vt('vC', 'C', 245, 20),
+      vt('vAr', 'D', 500, 81), vt('vC2', 'D', 500, 117), vt('vM', 'D', 245, 112),
+      vt('vER', 'E', 500, 153), vt('vEl', 'E', 240, 200), { id: 'vB', net: 'E', x: CX + 120, y: 220 }
+    ];
+    function cm(id, r, a, room) { var p = P(r, a); return { id: id, x: p[0], y: p[1], room: room }; }
+    var cameras = [cm('c1', 409, 45, 'hall'), cm('c2', 409, 135, 'hall'), cm('c3', 409, 225, 'hall'), cm('c4', 409, 315, 'hall'), cm('c5', 153, 0, 'hall'), cm('c6', 0, 0, 'reactor')];
+    // Red de caminos de los bots
+    var nodes = {}, edges = [];
+    rooms.forEach(function (r) { nodes[r.id] = r.mid; });
+    var a1s = [0, 45, 90, 135, 180, 225, 270, 315], a2s = [];
+    for (var q = 0; q < 360; q += 18) a2s.push(q);
+    a2s = a2s.concat([45, 135, 225, 315]).sort(function (u, v) { return u - v; });
+    a1s.forEach(function (a, i) { nodes['i' + a] = P((R.c1a + R.c1b) / 2, a); edges.push(['i' + a, 'i' + a1s[(i + 1) % a1s.length]]); });
+    a2s.forEach(function (a, i) { nodes['o' + a] = P((R.c2a + R.c2b) / 2, a); edges.push(['o' + a, 'o' + a2s[(i + 1) % a2s.length]]); });
+    [45, 135, 225, 315].forEach(function (a) { edges.push(['i' + a, 'o' + a]); });
+    edges.push(['reactor', 'i90'], ['reactor', 'i270'], ['cafe', 'i0'], ['electrical', 'i180'], ['bridge', 'o0']);
+    [['cafe', 0], ['medbay', 90], ['electrical', 180], ['lab', 270]].forEach(function (e) { edges.push([e[0], 'o' + e[1]]); });
+    OUTER.forEach(function (s, i) { edges.push([s[0], 'o' + (i * 36 + 18)]); });
+    var labels = {}; rooms.forEach(function (r) { labels[r.id] = [r.lx, r.ly]; });
+    var sp = P(250, 0);
+    return {
+      id: 'nave3', name: 'map.nave3', w: 1400, h: 1560, wallFace: 26, charScale: 1.25, props: [],
+      round: { cx: CX, cy: CY, W: W, R: R, bridgeY: by }, doors: doors,
+      rooms: rooms, corridors: corridors, stations: stations, vents: vents, cameras: cameras, labels: labels,
+      spawn: { x: sp[0], y: sp[1], r: 30 }, nodes: nodes, edges: edges
+    };
+  })();
 
   var DEFS = { nave: DEF_NAVE, nave2: DEF_NAVE2, nave3: DEF_NAVE3, abisal: DEF_ABISAL };
   MAP.DEFS = DEFS;
   MAP.IDS = ['nave', 'nave2', 'nave3', 'abisal'];
   MAP.TASK_TYPES = ['wires', 'numbers', 'download', 'calibrate', 'card', 'asteroids', 'simon', 'pipes', 'memory', 'fill', 'clean', 'maze', 'sort', 'safe'];
 
+  // ¿Está (x, y) dentro de la zona r? Rectángulo, o forma ('poly' con puntos, 'ring' anillo) en la nave redonda (29-11)
+  function inZone(r, x, y) {
+    if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) return false;
+    if (r.shape === 'ring') { var dx = x - r.cx, dy = y - r.cy, d2 = dx * dx + dy * dy; return d2 >= r.r1 * r.r1 && d2 <= r.r2 * r.r2; }
+    if (r.shape === 'poly') {
+      var p = r.pts, ins = false;
+      for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
+        if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins;
+      }
+      return ins;
+    }
+    return true;
+  }
+  MAP.inZone = inZone;
   MAP.inRect = function (x, y) {
     for (var h = 0; h < MAP.holes.length; h++) {
       var o = MAP.holes[h];
       if (x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h) return false;
     }
-    for (var i = 0; i < MAP.rects.length; i++) {
-      var r = MAP.rects[i];
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return true;
-    }
+    for (var i = 0; i < MAP.rects.length; i++) if (inZone(MAP.rects[i], x, y)) return true;
     return false;
   };
   // Rejilla rápida (celdas de 5) para calcular lo que se ve
@@ -524,10 +543,7 @@
     return out;
   };
   MAP.roomAt = function (x, y) {
-    for (var i = 0; i < MAP.rooms.length; i++) {
-      var r = MAP.rooms[i];
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.id;
-    }
+    for (var i = 0; i < MAP.rooms.length; i++) if (inZone(MAP.rooms[i], x, y)) return MAP.rooms[i].id;
     return null;
   };
   MAP.room = function (id) {
@@ -586,10 +602,17 @@
   // Cambia de mapa. Todos los archivos usan el mismo objeto MAP, así que basta con rellenarlo.
   // Los mapas se diseñan a escala 1 ("base") y se agrandan al usarlos (SCALE). El dibujo se hace en coordenadas base
   // con el lienzo agrandado (MAP.withBase), así que todo se ve igual pero más grande que los personajes.
-  var SCALE = { nave: 1.3, nave2: 1.3, nave3: 1.3, abisal: 1.3 };
+  var SCALE = { nave: 1.3, nave2: 1.3, nave3: 1.15, abisal: 1.3 };
   function sc(v, k) { return Math.round(v * k); }
   function scaleDef(d, k) {
-    function R(r) { var o = {}; for (var q in r) o[q] = r[q]; o.x = sc(r.x, k); o.y = sc(r.y, k); if (r.w != null) { o.w = sc(r.w, k); o.h = sc(r.h, k); } return o; }
+    function R(r) {
+      var o = {}; for (var q in r) o[q] = r[q]; o.x = sc(r.x, k); o.y = sc(r.y, k); if (r.w != null) { o.w = sc(r.w, k); o.h = sc(r.h, k); }
+      if (r.pts) o.pts = r.pts.map(function (p) { return [p[0] * k, p[1] * k]; });
+      if (r.shape === 'ring') { o.cx = r.cx * k; o.cy = r.cy * k; o.r1 = r.r1 * k; o.r2 = r.r2 * k; }
+      if (r.mid) o.mid = [r.mid[0] * k, r.mid[1] * k];
+      if (r.lx != null) { o.lx = r.lx * k; o.ly = r.ly * k; }
+      return o;
+    }
     var nodes = {}; for (var n in d.nodes) nodes[n] = [sc(d.nodes[n][0], k), sc(d.nodes[n][1], k)];
     return {
       id: d.id, name: d.name, w: sc(d.w, k), h: sc(d.h, k), wallFace: sc(d.wallFace, k),
@@ -598,6 +621,7 @@
       spawn: { x: sc(d.spawn.x, k), y: sc(d.spawn.y, k), r: sc(d.spawn.r, k) }, nodes: nodes, edges: d.edges,
       props: d.props && d.props.map(function (p) { return { id: p.id, x: p.x * k, y: p.y * k, w: p.w * k }; }),
       solids: d.solids && d.solids.map(function (o) { return { x0: o.x0 * k, y0: o.y0 * k, x1: o.x1 * k, y1: o.y1 * k }; }),
+      round: d.round && (function (o) { var R2 = {}; for (var q in o.R) R2[q] = o.R[q] * k; return { cx: o.cx * k, cy: o.cy * k, W: o.W * k, R: R2, bridgeY: o.bridgeY * k }; })(d.round),
       k: k
     };
   }
@@ -607,6 +631,8 @@
     MAP.holes = src.holes || [];
     MAP.rects = MAP.rooms.concat(MAP.corridors);
     MAP.props = src.props || [];
+    MAP.round = src.round || null;   // nave redonda: centro, radios y grosor de pared (para dibujarla)
+    MAP.doors = MAP.corridors.filter(function (o) { return o.door; });
     if (!src.drawables) build(src);
     MAP.drawables = src.drawables; MAP.obstacles = src.obstacles;
   }

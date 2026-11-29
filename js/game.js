@@ -1012,7 +1012,7 @@
       return;
     }
     var r = pick(MAP.rooms), wx, wy, tries = 0;
-    do { wx = r.x + rnd(30, r.w - 30); wy = r.y + rnd(30, r.h - 30); } while (!MAP.walkable(wx, wy, 12) && ++tries < 20);
+    do { wx = r.x + rnd(30, r.w - 30); wy = r.y + rnd(30, r.h - 30); } while ((!MAP.walkable(wx, wy, 12) || MAP.roomAt(wx, wy) !== r.id) && ++tries < 20);   // salas con forma: el punto tiene que caer en la sala
     if (tries >= 20) { wx = MAP.nodes[r.id][0]; wy = MAP.nodes[r.id][1]; }
     this.botGo(p, wx, wy, 'wander');
   };

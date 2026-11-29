@@ -704,17 +704,27 @@
     var sc = Math.min(c.width / (MAP.w + 60), c.height / (MAP.h + 60));
     x.setTransform(sc, 0, 0, sc, (c.width - MAP.w * sc) / 2, (c.height - MAP.h * sc) / 2);
     x.fillStyle = 'rgba(40,60,255,0.72)'; x.strokeStyle = 'rgba(200,215,255,0.95)'; x.lineWidth = 4 / sc * dpr * 0.8;
+    function zp(r) {   // forma de la zona (rectángulo, o polígono / anillo en la nave redonda)
+      if (r.shape === 'ring') { x.moveTo(r.cx + r.r2, r.cy); x.arc(r.cx, r.cy, r.r2, 0, Math.PI * 2); x.moveTo(r.cx + r.r1, r.cy); x.arc(r.cx, r.cy, r.r1, 0, Math.PI * 2, true); }
+      else if (r.pts) { r.pts.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); }
+      else x.rect(r.x, r.y, r.w, r.h);
+    }
+    if (MAP.round) {
+      MAP.rects.forEach(function (r) { x.beginPath(); zp(r); x.fill('evenodd'); });
+      MAP.rects.forEach(function (r) { if (!r.door) { x.beginPath(); zp(r); x.stroke(); } });
+    } else {
     x.beginPath();
     MAP.rects.forEach(function (r) { x.rect(r.x, r.y, r.w, r.h); });
     x.fill();
     MAP.rects.forEach(function (r) { x.strokeRect(r.x, r.y, r.w, r.h); });
     x.fillStyle = 'rgba(40,60,255,0.72)';
     MAP.rects.forEach(function (r) { x.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4); });   // tapa las líneas interiores
+    }
     (MAP.holes || []).forEach(function (o) { x.clearRect(o.x, o.y, o.w, o.h); x.strokeRect(o.x, o.y, o.w, o.h); });
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = 'bold 26px system-ui, sans-serif'; x.lineWidth = 5; x.strokeStyle = 'rgba(0,0,30,0.6)';
     MAP.rooms.forEach(function (r) {
-      var lb = t(r.name), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      var lb = t(r.name), cx = r.mid ? r.mid[0] : r.x + r.w / 2, cy = r.mid ? r.mid[1] : r.y + r.h / 2;
       x.strokeText(lb, cx, cy); x.fillStyle = '#ffffff'; x.fillText(lb, cx, cy);
     });
     var bounce = Math.sin(time * 5) * 4;
@@ -733,7 +743,7 @@
     c.fillStyle = 'rgba(10,20,40,0.45)'; c.fillRect(-100, -100, MAP.w + 200, MAP.h + 200);
     var counts = s.admin || {};
     MAP.rooms.forEach(function (r) {
-      var n = counts[r.id] || 0, cx = r.x + r.w / 2, cy = r.y + r.h / 2 + 10;
+      var n = counts[r.id] || 0, cx = r.mid ? r.mid[0] : r.x + r.w / 2, cy = (r.mid ? r.mid[1] : r.y + r.h / 2) + 10;
       for (var i = 0; i < n; i++) {
         var px = cx + (i - (n - 1) / 2) * 30;
         c.beginPath(); c.arc(px, cy, 12, 0, Math.PI * 2); c.fillStyle = '#ffe66b'; c.fill();
