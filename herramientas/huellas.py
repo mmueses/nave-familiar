@@ -62,6 +62,10 @@ AJUSTES = {
     'invernadero2-regadera': {'forma': 'elipse', 'fondo': 0.35},
     'electricidad2-senal': {'forma': 'caja', 'fondo': 0.3},
     'almacen2-caja': {'forma': 'caja', 'fondo': 0.6},       # caja fuerte de frente, pegada a la pared de arriba
+    # Cabina del Puente (29-11)
+    'puente3-relojes': {'forma': 'caja', 'fondo': 0.05}, 'puente3-botones': {'forma': 'caja', 'fondo': 0.05},
+    'puente3-grafica': {'forma': 'caja', 'fondo': 0.05}, 'puente3-palancas': {'forma': 'caja', 'fondo': 0.05},
+    'puente3-asiento': {'forma': 'elipse', 'fondo': 0.45},
 }
 def perfil(m, W, H):
     px = m.load(); low = {}

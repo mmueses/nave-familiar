@@ -63,7 +63,8 @@
    // Tanda 2 (29-11): Administración, Invernadero, Puente, Electricidad y caja fuerte del Almacén (solo Nave (pruebas))
    'admin2-archivador', 'admin2-fuente', 'admin2-escritorio', 'admin2-planta', 'invernadero2-jardinera', 'invernadero2-arbol', 'invernadero2-deposito',
    'invernadero2-regadera', 'puente2-consola', 'puente2-sillon', 'puente2-holograma', 'puente2-pantalla', 'electricidad2-armarios', 'electricidad2-generador',
-   'electricidad2-senal', 'almacen2-caja'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'electricidad2-senal', 'almacen2-caja',
+   'puente3-consola', 'puente3-asiento', 'puente3-armario', 'puente3-radar', 'puente3-relojes', 'puente3-botones', 'puente3-grafica', 'puente3-palancas'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -789,6 +790,55 @@
     c.restore();
     c.drawImage(T.img, x0, y0, w, h);
   }
+  // Cristalera de la cabina (Puente de la Nave (pruebas), 29-11): el morro de la nave está a la derecha, así que el cristal va en la
+  // pared derecha, visto desde arriba como las demás paredes. Estrellas que pasan deprisa de derecha a izquierda (la nave avanza).
+  function cockpitWindow(c, t, r) {
+    var x0 = r.x + r.w - 12, x1 = r.x + r.w + 16, y0 = r.y + 14, y1 = r.y + r.h - 14, i;
+    function shape() {
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - 14, y0);
+      c.quadraticCurveTo(x1, y0, x1, y0 + 24); c.lineTo(x1, y1 - 24); c.quadraticCurveTo(x1, y1, x1 - 14, y1);
+      c.lineTo(x0, y1); c.closePath();
+    }
+    c.save(); shape(); c.clip();
+    var g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#1d3a78'); g.addColorStop(1, '#0a1640');
+    c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    var ng = c.createRadialGradient(x1 - 6, y0 + (y1 - y0) * 0.35, 2, x1 - 6, y0 + (y1 - y0) * 0.35, 60);   // nebulosa suave
+    ng.addColorStop(0, 'rgba(150,110,230,0.35)'); ng.addColorStop(1, 'rgba(150,110,230,0)'); c.fillStyle = ng; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (i = 0; i < 70; i++) {
+      var sp = 18 + rand(i + 5) * 40, L = 2 + sp * 0.08, w = x1 - x0 + 20;
+      var sx = x1 + 10 - ((rand(i) * 300 + t * sp) % w), sy = y0 + rand(i + 50) * (y1 - y0);
+      c.strokeStyle = 'rgba(220,240,255,' + (0.35 + 0.5 * rand(i + 9)) + ')'; c.lineWidth = 0.6 + rand(i + 2) * 0.6;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + L, sy); c.stroke();
+    }
+    c.fillStyle = 'rgba(200,230,255,0.16)'; c.beginPath(); c.moveTo(x0 + 4, y0); c.lineTo(x0 + 12, y0); c.lineTo(x0 + 4, y0 + 60); c.closePath(); c.fill();   // brillos del cristal
+    c.beginPath(); c.moveTo(x0 + 4, y1 - 70); c.lineTo(x0 + 8, y1 - 80); c.lineTo(x0 + 8, y1 - 40); c.lineTo(x0 + 4, y1 - 30); c.closePath(); c.fill();
+    c.restore();
+    // marco: barras metálicas cada pocos pasos y borde grueso
+    c.strokeStyle = '#1a2033'; c.lineWidth = 3; shape(); c.stroke();
+    c.strokeStyle = '#7f8aa6'; c.lineWidth = 1.4; shape(); c.stroke();
+    for (i = 1; i < 3; i++) {
+      var by = y0 + (y1 - y0) * i / 3;
+      c.fillStyle = '#1a2033'; c.fillRect(x0, by - 2, x1 - x0, 4); c.fillStyle = '#7f8aa6'; c.fillRect(x0, by - 1, x1 - x0, 2);
+    }
+    c.fillStyle = '#5b6680'; c.fillRect(x0 - 3, y0 - 2, 4, y1 - y0 + 4);
+  }
+  // Pantallita de pared del Puente: la gráfica verde se mueve (la imagen tiene la pantalla hueca)
+  function bridgeGraph(c, t) {
+    var p = null; (MAP.props || []).forEach(function (q) { if (q.id === 'puente3-grafica') p = q; });
+    var T = TEX['puente3-grafica']; if (!p || !T || !T.ok) return;
+    var w = p.w, h = w * T.img.height / T.img.width, x = p.x - w / 2, y = p.y - h;
+    var gx = x + w * 0.185, gy = y + h * 0.255, gw = w * 0.63, gh = h * 0.58, i;
+    c.save(); c.beginPath(); c.rect(gx, gy, gw, gh); c.clip();
+    c.fillStyle = '#04140c'; c.fillRect(gx, gy, gw, gh);
+    c.strokeStyle = 'rgba(80,200,120,0.25)'; c.lineWidth = 0.2;
+    for (i = 1; i < 4; i++) { c.beginPath(); c.moveTo(gx, gy + gh * i / 4); c.lineTo(gx + gw, gy + gh * i / 4); c.stroke(); }
+    c.strokeStyle = '#7dff9a'; c.lineWidth = 0.5; c.beginPath();
+    for (i = 0; i <= 20; i++) {
+      var u = i / 20, v = 0.5 + 0.3 * Math.sin(u * 9 + t * 3) * Math.cos(u * 3 - t);
+      if (i) c.lineTo(gx + u * gw, gy + v * gh); else c.moveTo(gx + u * gw, gy + v * gh);
+    }
+    c.stroke(); c.restore();
+  }
   function animDecor(c, t, opts) {
     var r, i;
     // Comedor: vapor de la cafetera y luces de la máquina
@@ -847,7 +897,7 @@
     });
     // Puente: estrellas por el ventanal, holograma de planeta
     r = R('bridge');
-    if (MAP.props && MAP.props.length) { if (TEX['puente2-pantalla'] && TEX['puente2-pantalla'].ok) bridgeScreen(c, t, r); }
+    if (MAP.props && MAP.props.length) { cockpitWindow(c, t, r); bridgeGraph(c, t); }
     else {
     c.save(); rr(c, r.x + r.w - 26, r.y + 30, 22, r.h - 60, 7); c.clip();
     for (i = 0; i < 16; i++) circ(c, r.x + r.w - 24 + ((i * 7 + t * 40) % 20), r.y + 34 + (i * 29) % (r.h - 66), 1.2, '#fff');

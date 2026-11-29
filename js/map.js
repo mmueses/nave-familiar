@@ -241,8 +241,12 @@
     { id: 'invernadero2-jardinera', x: 1305, y: 104, w: 44 }, { id: 'invernadero2-jardinera', x: 1360, y: 104, w: 44 },
     { id: 'invernadero2-arbol', x: 1402, y: 118, w: 28 }, { id: 'invernadero2-deposito', x: 1406, y: 168, w: 20 },
     { id: 'invernadero2-regadera', x: 1300, y: 234, w: 18 },
-    { id: 'puente2-consola', x: 1446, y: 392, w: 38 }, { id: 'puente2-sillon', x: 1446, y: 424, w: 17 },
-    { id: 'puente2-holograma', x: 1522, y: 450, w: 20 },
+    // Puente como cabina de pilotaje (29-11, B2 y B3b): cristalera en la pared derecha (código), consolas y paneles por todas partes
+    { id: 'puente3-relojes', x: 1468, y: 337, w: 22 }, { id: 'puente3-grafica', x: 1492, y: 337, w: 17 },
+    { id: 'puente3-palancas', x: 1514, y: 337, w: 19 }, { id: 'puente3-botones', x: 1533, y: 337, w: 15 },
+    { id: 'puente3-armario', x: 1429, y: 376, w: 15 }, { id: 'puente3-armario', x: 1446, y: 376, w: 15 },
+    { id: 'puente3-consola', x: 1484, y: 446, w: 56 }, { id: 'puente3-asiento', x: 1470, y: 474, w: 18 }, { id: 'puente3-asiento', x: 1498, y: 474, w: 18 },
+    { id: 'puente3-radar', x: 1356, y: 388, w: 26 },
     { id: 'electricidad2-armarios', x: 485, y: 668, w: 40 }, { id: 'electricidad2-generador', x: 400, y: 796, w: 30 },
     { id: 'electricidad2-senal', x: 432, y: 796, w: 14 }
   ];
