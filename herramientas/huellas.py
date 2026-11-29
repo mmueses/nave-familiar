@@ -56,6 +56,12 @@ AJUSTES = {
     'comedor2-cables': {'forma': 'caja', 'fondo': 0.05},   # caja de cables colgada en la pared de arriba
     'comedor2-maquina': {'forma': 'caja', 'fondo': 0.35},   # expendedora de frente
     'enfermeria3-cama': {'formas': [{'tipo': 'caja', 'caja': [0.0, 0.04, 1.0, 1.0]}]},   # cama vista desde arriba (R1b): pisa el suelo entera
+    # Tanda 2 (29-11)
+    'puente2-sillon': {'forma': 'elipse', 'fondo': 0.45},   # pie redondo
+    'puente2-holograma': {'forma': 'elipse'},
+    'invernadero2-regadera': {'forma': 'elipse', 'fondo': 0.35},
+    'electricidad2-senal': {'forma': 'caja', 'fondo': 0.3},
+    'almacen2-caja': {'forma': 'caja', 'fondo': 0.6},       # caja fuerte de frente, pegada a la pared de arriba
 }
 def perfil(m, W, H):
     px = m.load(); low = {}

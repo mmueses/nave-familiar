@@ -47,6 +47,11 @@
   ['nucleo', 'consola', 'tanques', 'tubos', 'barril', 'refrigerador'].forEach(function (n) { prop('reactor-' + n, 'nave-reactor-' + n + '.webp'); });
   ['turbina', 'deposito', 'medidores', 'herramientas', 'cajas', 'banco'].forEach(function (n) { prop('motores-' + n, 'nave-motores-' + n + '.webp'); });
   tex('security', 'img/mapas/nave-seguridad-suelo.webp?v=1', 320);
+  // Suelos solo de la Nave (pruebas) (tanda 2, 29-11): se buscan como 'n2-<sala>' antes que el suelo de la Nave
+  tex('n2-admin', 'img/mapas/nave-admin2-suelo.webp?v=1', 120);
+  tex('n2-green', 'img/mapas/nave-invernadero2-suelo.webp?v=1', 200);
+  tex('n2-bridge', 'img/mapas/nave-puente2-suelo.webp?v=1', 100);
+  tex('n2-electrical', 'img/mapas/nave-electricidad2-suelo.webp?v=1', 160);
   ['cama', 'escaner', 'armario', 'gotero', 'mesa', 'carrito'].forEach(function (n) { prop('enfermeria-' + n, 'nave-enfermeria-' + n + '.webp'); });
   ['mesa', 'silla', 'servidor', 'archivador', 'cafe', 'taquilla'].forEach(function (n) { prop('seguridad-' + n, 'nave-seguridad-' + n + '.webp'); });
   // 23-11: máquinas de tareas (T1, T2) y muebles de frente (C1-C4) dibujados con Gemini
@@ -54,7 +59,11 @@
   Object.keys(TASK_W).forEach(function (n) { if (n !== 'upload') tex('tarea-' + n, 'img/mapas/tarea-' + n + '.webp?v=1', -1); });
   ['reactor2-tanques', 'reactor2-refrigerador', 'motores2-medidores', 'motores2-deposito', 'enfermeria2-cama', 'enfermeria2-armario',
    'seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla', 'enfermeria3-cama', 'enfermeria3-armario', 'enfermeria3-escaner', 'enfermeria3-botiquin', 'enfermeria3-gotero', 'enfermeria3-carrito', 'enfermeria3-papelera', 'enfermeria3-silla',
-   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion', 'comedor2-maquina', 'comedor2-cables', 'comedor2-ventana'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
+   'enfermeria3-monitor', 'enfermeria3-estante', 'enfermeria3-gel', 'enfermeria3-cortina', 'comedor-reunion', 'comedor2-maquina', 'comedor2-cables', 'comedor2-ventana',
+   // Tanda 2 (29-11): Administración, Invernadero, Puente, Electricidad y caja fuerte del Almacén (solo Nave (pruebas))
+   'admin2-archivador', 'admin2-fuente', 'admin2-escritorio', 'admin2-planta', 'invernadero2-jardinera', 'invernadero2-arbol', 'invernadero2-deposito',
+   'invernadero2-regadera', 'puente2-consola', 'puente2-sillon', 'puente2-holograma', 'puente2-pantalla', 'electricidad2-armarios', 'electricidad2-generador',
+   'electricidad2-senal', 'almacen2-caja'].forEach(function (n) { tex(n, 'img/mapas/nave-' + n + '.webp?v=1', -1); });
   var R2_PROPS = ['reactor-nucleo', 'reactor2-tanques', 'reactor2-refrigerador'], E2_PROPS = ['motores-turbina', 'motores2-medidores', 'motores2-deposito'];
   var M2_PROPS = ['enfermeria2-cama'], S2_PROPS = ['seguridad2-servidor', 'seguridad2-archivador', 'seguridad2-taquilla', 'seguridad2-silla'];
   var USE_ISO = false;   // muebles en diagonal (isométricos) de B6 y B8: no encajan con la vista de frente del mapa
@@ -93,7 +102,7 @@
   }
   var CAFE_PROPS = ['cafe-mesa', 'cafe-maquina', 'cafe-papelera', 'cafe-planta'];
   function texFloor(c, r) {
-    var T = MAP.isShip() && TEX[r.id];   // los suelos con imagen son de la Nave
+    var T = (MAP.id === 'nave2' && TEX['n2-' + r.id] && TEX['n2-' + r.id].ok && TEX['n2-' + r.id]) || (MAP.isShip() && TEX[r.id]);   // los suelos con imagen son de la Nave
     if (!T || !T.ok || !c.createPattern) return false;
     var pat = c.createPattern(T.img, 'repeat');
     if (!pat) return false;
@@ -309,7 +318,7 @@
             pat.setTransform(new DOMMatrix().translateSelf(0, y).scaleSelf(k, k));
             c.fillStyle = pat; c.fillRect(x, y, w, F);
             c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x, r.y - 2, w, 2);   // pequeña sombra donde la pared toca el suelo
-            if (MAP.rooms.indexOf(r) >= 0 && w > 120 && !(r.id === 'cafe' && MAP.props && MAP.props.length)) {   // en el Comedor de la Nave (pruebas) van ventanas con estrellas
+            if (MAP.rooms.indexOf(r) >= 0 && w > 120 && !((r.id === 'cafe' || r.id === 'bridge') && MAP.props && MAP.props.length)) {   // en el Comedor y el Puente de la Nave (pruebas) van ventanas con estrellas
               // ojos de buey (A3c) o, si no han cargado, ventanitas
               for (var wx2 = x + 24; wx2 < x + w - 50; wx2 += 90) {
                 if (TEX.ojo && TEX.ojo.ok) { var d = F - 4; c.drawImage(TEX.ojo.img, wx2 + 15 - d / 2, y + 2, d, d); continue; }
@@ -354,6 +363,7 @@
       var tw = c.measureText(label).width + 18, cx = (best[0] + best[1]) / 2, cy = r.y - F / 2;
       if (tw > best[1] - best[0] - 8) { c.font = 'bold 10px system-ui, sans-serif'; tw = c.measureText(label).width + 12; }
       if (tw > best[1] - best[0] - 4) { c.font = 'bold 13px system-ui, sans-serif'; tw = c.measureText(label).width + 18; cx = r.x + r.w / 2; }   // no cabe en ese trozo de pared: cartel centrado sobre la sala (encima de la puerta)
+      if (r.id === 'bridge' && MAP.props && MAP.props.length) { c.font = 'bold 13px system-ui, sans-serif'; tw = c.measureText(label).width + 18; cx = 1380; }   // Nave (pruebas): encima de la puerta de arriba, para dejar la pared a la pantalla grande
       rr(c, cx - tw / 2, cy - 9, tw, 18, 5); c.fillStyle = '#16203f'; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
       c.strokeStyle = (TH[r.id] && TH[r.id].accent) || '#7fd8ff'; c.lineWidth = 1; rr(c, cx - tw / 2 + 2.5, cy - 6.5, tw - 5, 13, 3); c.stroke();
       c.fillStyle = '#eaf6ff'; c.fillText(label, cx, cy + 0.5);
@@ -543,7 +553,7 @@
     }
     // Invernadero: jardineras con flores, depósito de agua, árbol
     r = R('green');
-    [r.y + 45, r.y + 95].forEach(function (y, row) {
+    if (!(MAP.props && MAP.props.length)) [r.y + 45, r.y + 95].forEach(function (y, row) {
       box(c, r.x + 55, y, 92, 22, '#7a4a2a', 4);
       c.fillStyle = '#4a2e18'; c.fillRect(r.x + 59, y + 4, 84, 14);
       for (i = 0; i < 5; i++) {
@@ -553,7 +563,7 @@
         circ(c, fx, fy, 3.2, ['#ff6fa8', '#ffd23f', '#ffffff', '#c58bff', '#ff8a4a'][(i + row) % 5], 1);
       }
     });
-    circ(c, r.x + 180, r.y + 58, 14, '#2a5d9a', 2); circ(c, r.x + 180, r.y + 58, 9, 'rgba(110,190,255,0.85)');
+    if (!(MAP.props && MAP.props.length)) { circ(c, r.x + 180, r.y + 58, 14, '#2a5d9a', 2); circ(c, r.x + 180, r.y + 58, 9, 'rgba(110,190,255,0.85)'); }
     // Motores: base de turbina, tuberías y medidores
     r = R('engines');
     var engImg = hasProps(ENGINE_PROPS);
@@ -609,22 +619,29 @@
       circ(c, r.x + 50, r.y + 64, 11, '#3a4a7a', 1.8); box(c, r.x + 40, r.y + 72, 20, 8, '#2a3a6a', 3, { lw: 1.4 });
       box(c, r.x + 124, r.y + 58, 34, 34, '#3a3f55', 3); for (i = 0; i < 3; i++) box(c, r.x + 128, r.y + 62 + i * 10, 26, 6, '#1a1a2e', 1, { lw: 0.8 });
     }
+    var T2 = MAP.props && MAP.props.length;   // Nave (pruebas): estas cuatro salas salen de la lista de muebles (tanda 2, 29-11)
     // Administración: archivadores, papeles, planta
     r = R('admin');
+    if (!T2) {
     for (i = 0; i < 3; i++) { box(c, r.x + 8, r.y + 8 + i * 28, 22, 24, '#8a8a68', 3); c.fillStyle = '#5a5a40'; c.fillRect(r.x + 15, r.y + 18 + i * 28, 8, 2); }
     plant(c, r.x + 105, r.y + 16, false);
+    }
     // Puente: consola curva, sillón, ventanal
     r = R('bridge');
+    if (!T2) {
     c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.arc(r.x + 133, r.y + 105, 52, -1.0, 1.0); c.arc(r.x + 133, r.y + 105, 36, 1.0, -1.0, true); c.closePath(); c.fill();
     c.fillStyle = '#34507a'; c.beginPath(); c.arc(r.x + 130, r.y + 100, 52, -1.0, 1.0); c.arc(r.x + 130, r.y + 100, 36, 1.0, -1.0, true); c.closePath(); c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
     circ(c, r.x + 115, r.y + 100, 12, '#8a3a3a', 1.8); box(c, r.x + 100, r.y + 88, 8, 24, '#6a2a2a', 3, { lw: 1.4 });
     box(c, r.x + r.w - 28, r.y + 28, 26, r.h - 56, '#0a1030', 8);
+    }
     // Electricidad: armarios, generador, bandeja de cables
     r = R('electrical');
+    if (!T2) {
     for (i = 0; i < 2; i++) box(c, r.x + 140 + i * 34, r.y + 26, 28, 40, '#3a3f55', 3);
     box(c, r.x + 62, r.y + 100, 44, 28, '#4a5070', 4); circ(c, r.x + 84, r.y + 114, 8, '#2a2f40', 1.4);
     c.lineWidth = 3;
     ['#e5484d', '#3e7bfa', '#f2d63a'].forEach(function (col, k) { c.strokeStyle = col; c.beginPath(); c.moveTo(r.x + 140, r.y + 70 + k * 3); c.bezierCurveTo(r.x + 120, r.y + 95 + k * 8, r.x + 100, r.y + 80, r.x + 84, r.y + 102 + k * 4); c.stroke(); });
+    }
     // Laboratorio: mesa con tubos, microscopio, tanque
     r = R('lab');
     box(c, r.x + 70, r.y + 150, 110, 22, '#eef0f6', 4);
@@ -735,6 +752,43 @@
       c.drawImage(T.img, x0, y0, w, h);
     });
   }
+  // Pantalla grande del Puente (Nave (pruebas), 29-11): marco de Gemini con la pantalla hueca; dentro, un mapa de navegación
+  // animado pintado por código (rejilla que se desplaza, estrellas, barrido de radar y la nave avanzando por una ruta). Sin planetas.
+  // Hueco del marco (fracciones de nave-puente2-pantalla.webp): x 0.06–0.94, y 0.10–0.90.
+  var BRIDGE_SCR = 1508, BRIDGE_SCR_W = 44;
+  function bridgeScreen(c, t, r) {
+    var T = TEX['puente2-pantalla'], w = BRIDGE_SCR_W, h = w * T.img.height / T.img.width, F = MAP.wallFace;
+    var x0 = BRIDGE_SCR - w / 2, y0 = r.y - F / 2 - h / 2 - 1;
+    var gx = x0 + w * 0.06, gy = y0 + h * 0.10, gw = w * 0.88, gh = h * 0.80, i;
+    c.save(); rr(c, gx, gy, gw, gh, 2); c.clip();
+    c.fillStyle = '#06222c'; c.fillRect(gx, gy, gw, gh);
+    var off = (t * 3) % 8;
+    c.strokeStyle = 'rgba(60,200,220,0.28)'; c.lineWidth = 0.4;
+    for (i = -8; i < gw + 8; i += 8) { c.beginPath(); c.moveTo(gx + i - off, gy); c.lineTo(gx + i - off, gy + gh); c.stroke(); }
+    for (i = 0; i < gh; i += 8) { c.beginPath(); c.moveTo(gx, gy + i); c.lineTo(gx + gw, gy + i); c.stroke(); }
+    for (i = 0; i < 14; i++) {   // estrellas que pasan
+      var sx = gx + gw - ((rand(i) * 120 + t * (2 + rand(i + 7) * 3)) % (gw + 2)), sy = gy + rand(i + 31) * gh;
+      c.fillStyle = 'rgba(200,250,255,' + (0.4 + 0.4 * rand(i + 3)) + ')'; c.fillRect(sx, sy, 0.7, 0.7);
+    }
+    // ruta de puntos y la nave que la recorre (vuelve a empezar al llegar)
+    var pts = [[0.10, 0.75], [0.35, 0.45], [0.62, 0.58], [0.88, 0.25]], seg = pts.length - 1, f = (t * 0.06) % 1, kf = f * seg, ki = Math.floor(kf), kk = kf - ki;
+    c.fillStyle = 'rgba(255,214,90,0.9)';
+    for (i = 0; i < seg; i++) for (var d = 0; d < 1; d += 0.12) {
+      var px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * d, py = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * d;
+      c.fillRect(gx + px * gw - 0.4, gy + py * gh - 0.4, 0.8, 0.8);
+    }
+    var nx = gx + (pts[ki][0] + (pts[ki + 1][0] - pts[ki][0]) * kk) * gw, ny = gy + (pts[ki][1] + (pts[ki + 1][1] - pts[ki][1]) * kk) * gh;
+    var ang = Math.atan2((pts[ki + 1][1] - pts[ki][1]) * gh, (pts[ki + 1][0] - pts[ki][0]) * gw);
+    c.save(); c.translate(nx, ny); c.rotate(ang); c.fillStyle = '#7dffc8';
+    c.beginPath(); c.moveTo(2.2, 0); c.lineTo(-1.6, -1.4); c.lineTo(-0.8, 0); c.lineTo(-1.6, 1.4); c.closePath(); c.fill(); c.restore();
+    circ(c, gx + pts[seg][0] * gw, gy + pts[seg][1] * gh, 1.1 + 0.4 * Math.sin(t * 4), 'rgba(255,120,120,0.9)');   // destino que parpadea
+    // barrido de radar desde la esquina de abajo a la izquierda
+    var rx = gx + gw * 0.18, ry = gy + gh * 0.78, a = t * 1.2, RR = gw * 0.9;
+    var g = c.createRadialGradient(rx, ry, 0, rx, ry, RR); g.addColorStop(0, 'rgba(120,255,200,0.25)'); g.addColorStop(1, 'rgba(120,255,200,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(rx, ry); c.arc(rx, ry, RR, a - 0.5, a); c.closePath(); c.fill();
+    c.restore();
+    c.drawImage(T.img, x0, y0, w, h);
+  }
   function animDecor(c, t, opts) {
     var r, i;
     // Comedor: vapor de la cafetera y luces de la máquina
@@ -793,6 +847,8 @@
     });
     // Puente: estrellas por el ventanal, holograma de planeta
     r = R('bridge');
+    if (MAP.props && MAP.props.length) { if (TEX['puente2-pantalla'] && TEX['puente2-pantalla'].ok) bridgeScreen(c, t, r); }
+    else {
     c.save(); rr(c, r.x + r.w - 26, r.y + 30, 22, r.h - 60, 7); c.clip();
     for (i = 0; i < 16; i++) circ(c, r.x + r.w - 24 + ((i * 7 + t * 40) % 20), r.y + 34 + (i * 29) % (r.h - 66), 1.2, '#fff');
     c.restore();
@@ -802,11 +858,14 @@
     c.beginPath(); c.ellipse(hx, hy - 6, Math.abs(Math.cos(t)) * 12, 12, 0, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.moveTo(hx - 12, hy - 6); c.lineTo(hx + 12, hy - 6); c.stroke();
     for (i = 0; i < 3; i++) circ(c, r.x + 152 + i * 8, r.y + 68, 2.2, (Math.floor(t * 3 + i * 1.7) % 3) ? '#57e389' : '#ff6b6b');
+    }
     // Electricidad: chispas en el cable y luces de armarios
     r = R('electrical');
+    if (!(MAP.props && MAP.props.length)) {
     for (i = 0; i < 2; i++) for (var k2 = 0; k2 < 2; k2++) circ(c, r.x + 146 + i * 34 + k2 * 8, r.y + 36, 2, (Math.floor(t * 3 + i + k2) % 3) ? '#57e389' : '#ff6b6b');
     if (Math.sin(t * 9) > 0.5) { c.strokeStyle = '#fff6a0'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(r.x + 118, r.y + 92); c.lineTo(r.x + 124, r.y + 84); c.lineTo(r.x + 120, r.y + 82); c.lineTo(r.x + 128, r.y + 72); c.stroke(); }
     circ(c, r.x + 84, r.y + 114, 3, Math.sin(t * 6) > 0 ? '#57e389' : '#1c3a26');
+    }
     // Laboratorio: burbujas y ADN girando
     r = R('lab');
     var tx = r.x + 205, ty = r.y + 60;
@@ -896,7 +955,7 @@
         var step = isRoom ? 120 : 150;
         for (var x = sg[0] + 45; x < sg[1] - 30; x += step) {
           if (Math.abs(x - signC) < 80) continue;
-          if (r.id === 'cafe' && MAP.props && MAP.props.length) continue;   // Comedor de la Nave (pruebas): sin lámparas, la pared lleva ventanas
+          if ((r.id === 'cafe' || r.id === 'bridge') && MAP.props && MAP.props.length) continue;   // Comedor de la Nave (pruebas): sin lámparas, la pared lleva ventanas
           var y = r.y - 4;
           var g = c.createRadialGradient(x, r.y + 6, 2, x, r.y + 16, isRoom ? 60 : 42);
           g.addColorStop(0, warm ? 'rgba(255,236,170,0.32)' : 'rgba(170,240,255,0.30)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1132,7 +1191,7 @@
     MAP.corridors.forEach(function (k2) { (sk.corridor || corridor)(c, k2); });
     doors(c);
     signs(c, tr, sk);
-    placeItems(c, MAP.id === 'abisal' ? ABISAL_UNDER : NAVE_UNDER);
+    placeItems(c, MAP.id === 'abisal' ? ABISAL_UNDER : NAVE_UNDER.filter(function (it) { return !(it[0] === 'rug' && it[1] > 1300 && MAP.props && MAP.props.length); }));   // Puente de la Nave (pruebas): sin alfombra vieja
     sk.staticDecor(c);
     if (MAP.props && MAP.props.length) {   // Nave (pruebas): muebles de la lista, en orden de atrás hacia delante
       FROM_LIST = true;
@@ -1145,6 +1204,7 @@
       if (it[0] === 'barrels' && x < 230 && hasProps(REACTOR_PROPS)) return false;
       if (it[0] === 'toolbox' && x < 540 && y < 570 && hasProps(ENGINE_PROPS)) return false;
       if ((it[0] === 'plant' || it[0] === 'locker') && x > 580 && x < 750 && y < 360 && hasProps(S2_PROPS)) return false;
+      if ((it[0] === 'chair' || it[0] === 'cooler' || (it[0] === 'screens' && x < 520)) && MAP.props && MAP.props.length) return false;   // tanda 2 (29-11): sillón del Puente y fuente de Administración salen de la lista
       return true;
     }));
     wallLamps(c, MAP.id !== 'abisal');

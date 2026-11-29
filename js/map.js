@@ -234,7 +234,17 @@
     { id: 'reactor2-tanques', x: 140, y: 384, w: 44 }, { id: 'reactor2-refrigerador', x: 214, y: 544, w: 24 },
     { id: 'reactor-nucleo', x: 140, y: 542, w: 100 },
     { id: 'seguridad2-servidor', x: 678, y: 280, w: 20 }, { id: 'seguridad2-silla', x: 630, y: 318, w: 18 },
-    { id: 'seguridad2-taquilla', x: 596, y: 356, w: 18 }, { id: 'seguridad2-archivador', x: 734, y: 356, w: 22 }
+    { id: 'seguridad2-taquilla', x: 596, y: 356, w: 18 }, { id: 'seguridad2-archivador', x: 734, y: 356, w: 22 },
+    // Tanda 2 (29-11): Administración, Invernadero, Puente y Electricidad con muebles de Gemini (P7, P9, P11, P14)
+    { id: 'admin2-archivador', x: 1092, y: 282, w: 16 }, { id: 'admin2-fuente', x: 1110, y: 276, w: 12 },
+    { id: 'admin2-escritorio', x: 1188, y: 280, w: 36 }, { id: 'admin2-planta', x: 1096, y: 356, w: 18 },
+    { id: 'invernadero2-jardinera', x: 1305, y: 104, w: 44 }, { id: 'invernadero2-jardinera', x: 1360, y: 104, w: 44 },
+    { id: 'invernadero2-arbol', x: 1402, y: 118, w: 28 }, { id: 'invernadero2-deposito', x: 1406, y: 168, w: 20 },
+    { id: 'invernadero2-regadera', x: 1300, y: 234, w: 18 },
+    { id: 'puente2-consola', x: 1446, y: 392, w: 38 }, { id: 'puente2-sillon', x: 1446, y: 424, w: 17 },
+    { id: 'puente2-holograma', x: 1522, y: 450, w: 20 },
+    { id: 'electricidad2-armarios', x: 485, y: 668, w: 40 }, { id: 'electricidad2-generador', x: 400, y: 796, w: 30 },
+    { id: 'electricidad2-senal', x: 432, y: 796, w: 14 }
   ];
 
   // Enfermería de la Nave (pruebas) (28-11): máquinas propias en vez de las del tipo de tarea.
@@ -245,6 +255,7 @@
     // Comedor (28-11, idea de la hija): el botón de emergencia pasa a ser una tercera mesa (la de reuniones, con un teléfono de conferencias)
     if (st.id === 's1') { st.x = 800; st.y = 70; st.tex = 'comedor2-cables'; st.tw = 18; st.dy = -22; }    // caja de cables pequeña, colgada en la pared de arriba a la izquierda (la pared del Comedor acaba en y 50; a la derecha van las ventanas)
     if (st.id === 'em') { st.y = 135; st.tex = 'comedor-reunion'; st.tw = 88; st.dy = 15; }
+    if (st.id === 's10') { st.x = 1036; st.y = 660; st.tex = 'almacen2-caja'; st.tw = 22; st.dy = 0; }   // caja fuerte de frente (P5, 29-11; la vieja estaba en diagonal), contra la pared izquierda: arriba tapaba el cartel
     if (st.id === 'm2') { st.x = 462; st.y = 104; st.tex = 'enfermeria3-botiquin'; st.tw = 22; st.dy = -14; }                  // botiquín de pared (tarea «botiquín»)
   });
   // Comedor: la escotilla redonda (tarea «Limpiar la ventana») se quita del todo (28-11, pedido del usuario)

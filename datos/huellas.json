@@ -1,4 +1,79 @@
 {
+ "admin2-archivador": {
+  "ancho": 261,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.619,
+     0.996,
+     1.0
+    ]
+   }
+  ]
+ },
+ "admin2-escritorio": {
+  "ancho": 512,
+  "alto": 426,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.047,
+     0.511,
+     0.951,
+     1.0
+    ]
+   }
+  ]
+ },
+ "admin2-fuente": {
+  "ancho": 175,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.0,
+     0.88,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "admin2-planta": {
+  "ancho": 374,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.243,
+     0.821,
+     0.741,
+     1.0
+    ]
+   }
+  ]
+ },
+ "almacen2-caja": {
+  "ancho": 252,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.705,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
  "comedor-boton": {
   "ancho": 160,
   "alto": 201,
@@ -292,14 +367,74 @@
   ]
  },
  "comedor2-maquina": {
-  "ancho": 265,
+  "ancho": 254,
   "alto": 512,
   "formas": [
    {
     "tipo": "caja",
     "caja": [
      0.0,
-     0.819,
+     0.826,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "comedor2-ventana": {
+  "ancho": 512,
+  "alto": 252,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.023,
+     0.129,
+     0.977,
+     1.0
+    ]
+   }
+  ]
+ },
+ "electricidad2-armarios": {
+  "ancho": 484,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.575,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "electricidad2-generador": {
+  "ancho": 345,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.495,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "electricidad2-senal": {
+  "ancho": 396,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.768,
      1.0,
      1.0
     ]
@@ -621,6 +756,66 @@
    }
   ]
  },
+ "invernadero2-arbol": {
+  "ancho": 376,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.059,
+     0.773,
+     0.941,
+     1.0
+    ]
+   }
+  ]
+ },
+ "invernadero2-deposito": {
+  "ancho": 460,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.002,
+     0.687,
+     0.998,
+     1.0
+    ]
+   }
+  ]
+ },
+ "invernadero2-jardinera": {
+  "ancho": 512,
+  "alto": 232,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.021,
+     0.1,
+     0.98,
+     1.0
+    ]
+   }
+  ]
+ },
+ "invernadero2-regadera": {
+  "ancho": 512,
+  "alto": 372,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.207,
+     0.771,
+     0.682,
+     1.0
+    ]
+   }
+  ]
+ },
  "motores-banco": {
   "ancho": 223,
   "alto": 256,
@@ -736,6 +931,81 @@
      0.0,
      0.189,
      1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente2-consola": {
+  "ancho": 512,
+  "alto": 255,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.061,
+     0.204,
+     0.941,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente2-holograma": {
+  "ancho": 401,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.0,
+     0.726,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente2-mesita": {
+  "ancho": 512,
+  "alto": 490,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.189,
+     0.772,
+     0.811,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente2-pantalla": {
+  "ancho": 512,
+  "alto": 352,
+  "formas": [
+   {
+    "tipo": "caja",
+    "caja": [
+     0.0,
+     0.345,
+     1.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "puente2-sillon": {
+  "ancho": 381,
+  "alto": 512,
+  "formas": [
+   {
+    "tipo": "elipse",
+    "caja": [
+     0.205,
+     0.803,
+     0.793,
      1.0
     ]
    }
