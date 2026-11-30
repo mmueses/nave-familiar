@@ -153,7 +153,8 @@
   };
   function hullPoly() { var sk = SKINS[MAP.id]; return (sk && sk.hullPoly && sk.hullPoly()) || HULL[MAP.id] || HULL.nave; }
   function hullPath(c, rad) {
-    var p = hullPoly(), n = p.length;
+    var p = hullPoly(), n = p.length, sk = SKINS[MAP.id];
+    if (sk && sk.hullRad != null) rad = sk.hullRad;   // casco redondo: muchos puntos cortos, sin redondeo extra
     c.beginPath();
     c.moveTo((p[0][0] + p[n - 1][0]) / 2, (p[0][1] + p[n - 1][1]) / 2);
     for (var i = 0; i < n; i++) { var a = p[i], b = p[(i + 1) % n]; c.arcTo(a[0], a[1], b[0], b[1], rad == null ? 30 : rad); }
@@ -1324,12 +1325,18 @@
     return z.pts ? [z.pts.concat([z.pts[0]])] : [];
   }
   function signedArea(p) { var s = 0; for (var i = 0; i < p.length - 1; i++) s += p[i][0] * p[i + 1][1] - p[i + 1][0] * p[i][1]; return s / 2; }
+  var CANOPY = 80;   // el cristal de la cabina cubre de -80° a 80° de la burbuja (0° = arriba)
+  function inCanopy(x, y) { var B = MAP.round.bub, a = Math.atan2(x - B.cx, B.cy - y) * 180 / Math.PI; return Math.abs(a) <= CANOPY + 2; }
   function inDoor(x, y) { for (var i = 0; i < MAP.doors.length; i++) if (MAP.inZone(MAP.doors[i], x, y)) return true; return false; }
+  // Casco: el círculo grande unido a la burbuja del Puente (30-11)
   function hullPoly3() {
-    var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff, cx = o.cx, cy = o.cy, off = o.W + R3.hullOff;
-    var bx = o.BW / 2 + off, top = o.BT - R3.hullOff, sh = o.BT + 0.28 * o.BH, a0 = Math.asin(bx / Rh), pts = [], n = 120, k;
-    for (k = 0; k <= n; k++) { var a = a0 + (Math.PI * 2 - 2 * a0) * k / n; pts.push([cx + Rh * Math.sin(a), cy - Rh * Math.cos(a)]); }
-    pts.push([cx - bx, sh + 10], [cx - o.BW * 0.36 - off * 0.6, top], [cx + o.BW * 0.36 + off * 0.6, top], [cx + bx, sh + 10]);   // carcasa del Puente, siguiendo la pared del frente
+    var o = MAP.round, off = o.W + R3.hullOff, Rh = o.R.outb + off, cx = o.cx, cy = o.cy, B = o.bub, Rb = B.r + off, pts = [], n = 160, k;
+    function inB(x, y) { return (x - B.cx) * (x - B.cx) + (y - B.cy) * (y - B.cy) < Rb * Rb; }
+    function inC(x, y) { return (x - cx) * (x - cx) + (y - cy) * (y - cy) < Rh * Rh; }
+    var a0 = 0; while (a0 < 90 && inB(cx + Rh * Math.sin(a0 * Math.PI / 180), cy - Rh * Math.cos(a0 * Math.PI / 180))) a0 += 0.25;
+    for (k = 0; k <= n; k++) { var a = (a0 + (360 - 2 * a0) * k / n) * Math.PI / 180; pts.push([cx + Rh * Math.sin(a), cy - Rh * Math.cos(a)]); }
+    var b0 = 180; while (b0 > 0 && inC(B.cx + Rb * Math.sin(b0 * Math.PI / 180), B.cy - Rb * Math.cos(b0 * Math.PI / 180))) b0 -= 0.25;
+    for (k = 0; k <= 80; k++) { var t = (-b0 + 2 * b0 * k / 80) * Math.PI / 180; pts.push([B.cx + Rb * Math.sin(t), B.cy - Rb * Math.cos(t)]); }
     return pts;
   }
   var ENG3 = [150, 165, 180, 195, 210];
@@ -1346,7 +1353,8 @@
     });
     hull(c, sk);
     // antena en la punta
-    c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(o.cx, o.BT - R3.hullOff - 18); c.lineTo(o.cx, o.BT - R3.hullOff - 56); c.stroke();
+    var atop = o.bub.cy - o.bub.r - o.W - R3.hullOff - 22;
+    c.strokeStyle = OUT; c.lineWidth = 5; c.beginPath(); c.moveTo(o.cx, atop + 4); c.lineTo(o.cx, atop - 34); c.stroke();
     c.strokeStyle = '#8a94c8'; c.lineWidth = 2.5; c.stroke();
   }
   function exteriorAnim3(c, t) {
@@ -1359,7 +1367,7 @@
       c.fillStyle = g; c.beginPath(); c.moveTo(-30, 80); c.quadraticCurveTo(0, 80 + 140 * f, 30, 80); c.fill();
       c.restore();
     });
-    circ(c, o.cx, o.BT - R3.hullOff - 58, 5, Math.sin(t * 3) > 0 ? '#ff5050' : '#702020', 1.5);
+    circ(c, o.cx, o.bub.cy - o.bub.r - o.W - R3.hullOff - 58, 5, Math.sin(t * 3) > 0 ? '#ff5050' : '#702020', 1.5);
   }
   function floorFill(c, z, base, texId) {
     c.save(); zonePath(c, z); c.clip('evenodd');
@@ -1399,6 +1407,7 @@
         if (ny > -0.2) continue;
         var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
         if (inDoor(mx - nx * 6, my - ny * 6) || inDoor(mx + nx * 6, my + ny * 6)) continue;
+        if (z.id === 'bridge' && inCanopy(mx, my)) continue;   // ahí va el cristal de la cabina
         var h = R3.F * Math.min(1, (-ny - 0.2) / 0.5);
         c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0], q[1] + h); c.lineTo(p[0], p[1] + h); c.closePath();
         if (pat && pat.setTransform && root.DOMMatrix) {
@@ -1453,9 +1462,11 @@
     // Puente: dibujo hexagonal en el suelo (como en el modelo)
     var br = MAP.room('bridge');
     if (br) {
-      var hx = o.cx, hy = (br.y + br.y + br.h) / 2 + 26, hw = 150, hh = 50;
-      c.beginPath(); c.moveTo(hx - hw, hy); c.lineTo(hx - hw + 40, hy - hh); c.lineTo(hx + hw - 40, hy - hh); c.lineTo(hx + hw, hy); c.lineTo(hx + hw - 40, hy + hh); c.lineTo(hx - hw + 40, hy + hh); c.closePath();
-      c.lineWidth = 7; c.strokeStyle = 'rgba(150,170,210,0.22)'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,30,0.45)'; c.stroke();
+      var B = o.bub;   // anillos en el suelo, siguiendo la burbuja
+      [B.r - 46, B.r - 120].forEach(function (rr2, i) {
+        c.beginPath(); c.arc(B.cx, B.cy, rr2, Math.PI * (i ? 1.05 : 1.12), Math.PI * (i ? 1.95 : 1.88));
+        c.lineWidth = 7; c.strokeStyle = 'rgba(150,170,210,0.20)'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,30,0.45)'; c.stroke();
+      });
     }
     MAP.corridors.forEach(function (z) { if (!z.door) innerShadow(c, z); });
     MAP.rooms.forEach(function (r) { innerShadow(c, r); });
@@ -1484,34 +1495,34 @@
     c.strokeStyle = 'rgba(255,200,170,' + (0.4 + 0.4 * p) + ')'; c.lineWidth = 2;
     for (var k = 0; k < 3; k++) { c.beginPath(); c.arc(o.cx, o.cy, 30 + k * 12, t * (k % 2 ? -1 : 1) + k, t * (k % 2 ? -1 : 1) + k + 4); c.stroke(); }
   }
-  // Pared del frente del Puente (C1b): detrás de sus 3 cristales (huecos en la imagen) pasan estrellas; en el grande, un mapa de rutas
-  // que se mueve. Se pinta en cada fotograma: primero lo de detrás, luego la imagen encima. Huecos en fracciones de la imagen.
-  var GLASS3 = [[0.05, 0.20, 0.14, 0.80], [0.86, 0.20, 0.95, 0.80], [0.215, 0.22, 0.785, 0.68]];   // imagen ensanchada (29-11): cristal grande más apaisado
+  // Cristal de la cabina (30-11): sigue la curva de la burbuja, desde el borde del suelo hasta casi fuera del casco, en paneles con marcos
+  // finos. Detrás, estrellas que bajan (la nave avanza hacia arriba) y un brillo suave en el cristal.
+  function canopyPath(c, r1, r2, a1, a2) {
+    var B = MAP.round.bub, t1 = (a1 - 90) * Math.PI / 180, t2 = (a2 - 90) * Math.PI / 180;
+    c.beginPath(); c.arc(B.cx, B.cy, r2, t1, t2); c.arc(B.cx, B.cy, r1, t2, t1, true); c.closePath();
+  }
   function bridgeFront3(c, t) {
-    var br = MAP.room('bridge'), T = TEX['puente4-frente']; if (!br || !br.front || !T || !T.ok) return;
-    var f = br.front, i, j;
-    GLASS3.forEach(function (g, n) {
-      var x0 = f.x + g[0] * f.w, y0 = f.y + g[1] * f.h, w = (g[2] - g[0]) * f.w, h = (g[3] - g[1]) * f.h;
-      c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
-      var bg = c.createLinearGradient(0, y0, 0, y0 + h); bg.addColorStop(0, '#0a1536'); bg.addColorStop(1, '#16264f'); c.fillStyle = bg; c.fillRect(x0, y0, w, h);
-      for (i = 0; i < (n === 2 ? 46 : 22); i++) {   // estrellas que bajan (la nave avanza hacia arriba)
-        var sp = 10 + rand(i + 9) * 30, sx = x0 + rand(i + n * 40) * w, sy = y0 + ((rand(i + 20) * 300 + t * sp) % (h + 6)) - 3;
-        c.fillStyle = 'rgba(220,240,255,' + (0.4 + 0.5 * rand(i + 3)) + ')'; c.fillRect(sx, sy, 1.1, 1.1 + sp * 0.04);
-      }
-      if (n === 2) {   // mapa de rutas: puntos unidos por líneas que se desplazan despacio, y la nave avanzando
-        var P = [], off = (t * 4) % w;
-        for (i = 0; i < 9; i++) P.push([x0 + ((rand(i + 70) * w + off) % w), y0 + 6 + rand(i + 90) * (h - 12)]);
-        P.sort(function (a, b) { return a[0] - b[0]; });
-        c.strokeStyle = 'rgba(120,220,255,0.35)'; c.lineWidth = 0.7; c.beginPath();
-        for (i = 1; i < P.length; i++) if (Math.abs(P[i][0] - P[i - 1][0]) < w * 0.4) { c.moveTo(P[i - 1][0], P[i - 1][1]); c.lineTo(P[i][0], P[i][1]); }
-        c.stroke();
-        P.forEach(function (p, k) { circ(c, p[0], p[1], 1.4, k % 3 ? 'rgba(160,230,255,0.9)' : 'rgba(255,214,100,0.95)'); });
-        var u = (t * 0.07) % 1, nx = x0 + w * (0.12 + 0.76 * u), ny = y0 + h * (0.7 - 0.4 * Math.sin(u * Math.PI));
-        circ(c, nx, ny, 2, '#7dffc8'); c.strokeStyle = 'rgba(125,255,200,0.5)'; c.lineWidth = 0.8; c.beginPath(); c.arc(nx, ny, 4 + 2 * Math.sin(t * 4), 0, Math.PI * 2); c.stroke();
-      }
-      c.restore();
+    var o = MAP.round, B = o.bub; if (!B) return;
+    var r1 = B.r - 2, r2 = B.r + o.W + R3.hullOff - 8, i;
+    c.save(); canopyPath(c, r1, r2, -CANOPY, CANOPY); c.clip();
+    var g = c.createRadialGradient(B.cx, B.cy, r1, B.cx, B.cy, r2); g.addColorStop(0, '#1a2f63'); g.addColorStop(1, '#070d26'); c.fillStyle = g;
+    c.fillRect(B.cx - r2, B.cy - r2, r2 * 2, r2);
+    for (i = 0; i < 90; i++) {
+      var sp = 14 + rand(i + 9) * 40, sx = B.cx - r2 + rand(i + 3) * r2 * 2, sy = B.cy - r2 + ((rand(i + 20) * 400 + t * sp) % (r2 - 40));
+      c.fillStyle = 'rgba(220,240,255,' + (0.4 + 0.5 * rand(i + 5)) + ')'; c.fillRect(sx, sy, 1.2, 1.2 + sp * 0.05);
+    }
+    c.strokeStyle = 'rgba(200,230,255,0.18)'; c.lineWidth = 6; c.beginPath(); c.arc(B.cx, B.cy, r2 - 10, -Math.PI * 0.82, -Math.PI * 0.62); c.stroke();   // brillo
+    c.lineWidth = 3; c.beginPath(); c.arc(B.cx, B.cy, r2 - 18, -Math.PI * 0.80, -Math.PI * 0.70); c.stroke();
+    c.restore();
+    // marcos: borde de dentro, borde de fuera y nervios cada 32°
+    c.lineCap = 'round';
+    [[r1, 5, OUT], [r1, 2.5, '#9aa6c8'], [r2, 5, OUT], [r2, 2.5, '#9aa6c8']].forEach(function (f) {
+      c.beginPath(); c.arc(B.cx, B.cy, f[0], (-CANOPY - 90) * Math.PI / 180, (CANOPY - 90) * Math.PI / 180); c.lineWidth = f[1]; c.strokeStyle = f[2]; c.stroke();
     });
-    c.drawImage(T.img, f.x, f.y, f.w, f.h);
+    for (var a = -CANOPY; a <= CANOPY + 0.1; a += CANOPY * 2 / 5) {
+      var tt = (a - 90) * Math.PI / 180, x1 = B.cx + r1 * Math.cos(tt), y1 = B.cy + r1 * Math.sin(tt), x2 = B.cx + r2 * Math.cos(tt), y2 = B.cy + r2 * Math.sin(tt);
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = 7; c.strokeStyle = OUT; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#8a96b8'; c.stroke();
+    }
   }
   function reactorBase3(c) {
     var o = MAP.round;
@@ -1519,7 +1530,7 @@
     for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; box(c, o.cx + Math.cos(a) * 66 - 5, o.cy + Math.sin(a) * 66 - 5, 10, 10, '#6a7090', 2, { lw: 1.5 }); }
   }
   SKINS.nave3 = { background: background, exteriorStatic: exteriorStatic3, exteriorAnim: exteriorAnim3, floor: floor,
-    layer: layer3, staticDecor: reactorBase3, animDecor: animDecor3, theme: THEME, hullPoly: hullPoly3, noLamps: true };
+    layer: layer3, staticDecor: reactorBase3, animDecor: animDecor3, theme: THEME, hullPoly: hullPoly3, hullRad: 0, noLamps: true };
   root.SHIP = {
     draw: draw, SKINS: SKINS, PAD: PAD, OUT: OUT, frontProps: frontProps,
     hull: hull, inHull: inHull, hullPath: hullPath,
