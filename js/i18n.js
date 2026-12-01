@@ -90,7 +90,7 @@
       'mg.reactor': 'Mantén la mano en el escáner hasta que se llene.', 'mg.reactorBtn': '✋ MANTÉN',
       'room.medbay': 'Enfermería', 'room.green': 'Invernadero',
       'room.crew': 'Camarotes', 'room.bath': 'Baños', 'room.armory': 'Armería', 'room.engineL': 'Motor izquierdo', 'room.engineR': 'Motor derecho',
-      'room.cargo1': 'Bodega 1', 'room.cargo2': 'Bodega 2', 'task.locker': 'Abrir la taquilla', 'task.mirror': 'Limpiar el espejo',
+      'room.cargo1': 'Bodega 1', 'room.cargo2': 'Bodega 2', 'room.cargo': 'Bodega', 'task.locker': 'Abrir la taquilla', 'task.mirror': 'Limpiar el espejo',
       'task.medscan': 'Escáner médico', 'task.medkit': 'Ordenar botiquín', 'task.water': 'Regar plantas', 'task.growlights': 'Lámparas de cultivo',
 
       'task.wires': 'Conectar cables', 'task.download': 'Descargar datos', 'task.emergency': 'Botón de reunión',
@@ -329,7 +329,7 @@
       'mg.reactor': 'Keep your hand on the scanner until it fills up.', 'mg.reactorBtn': '✋ HOLD',
       'room.medbay': 'Medical bay', 'room.green': 'Greenhouse',
       'room.crew': 'Crew quarters', 'room.bath': 'Restrooms', 'room.armory': 'Armory', 'room.engineL': 'Left engine', 'room.engineR': 'Right engine',
-      'room.cargo1': 'Cargo bay 1', 'room.cargo2': 'Cargo bay 2', 'task.locker': 'Open the locker', 'task.mirror': 'Clean the mirror',
+      'room.cargo1': 'Cargo bay 1', 'room.cargo2': 'Cargo bay 2', 'room.cargo': 'Cargo bay', 'task.locker': 'Open the locker', 'task.mirror': 'Clean the mirror',
       'task.medscan': 'Medical scan', 'task.medkit': 'Sort first-aid kit', 'task.water': 'Water plants', 'task.growlights': 'Grow lights',
 
       'task.wires': 'Connect wires', 'task.download': 'Download data', 'task.emergency': 'Meeting button',

@@ -1331,24 +1331,20 @@
   var CANOPY = 80;   // el cristal de la cabina cubre de -80° a 80° de la burbuja (0° = arriba)
   function inCanopy(x, y) { var B = MAP.round.bub, a = Math.atan2(x - B.cx, B.cy - y) * 180 / Math.PI; return Math.abs(a) <= CANOPY + 2; }
   function inDoor(x, y) { for (var i = 0; i < MAP.doors.length; i++) if (MAP.inZone(MAP.doors[i], x, y)) return true; return false; }
-  // Casco: el círculo grande unido a la burbuja del Puente (30-11)
+  // Casco (01-12): octógono unido a la burbuja del Puente
   function hullPoly3() {
-    var o = MAP.round, off = o.W + R3.hullOff, Rh = o.R.outb + off, cx = o.cx, cy = o.cy, B = o.bub, Rb = B.r + off, pts = [], n = 160, k;
-    function inB(x, y) { return (x - B.cx) * (x - B.cx) + (y - B.cy) * (y - B.cy) < Rb * Rb; }
-    function inC(x, y) { return (x - cx) * (x - cx) + (y - cy) * (y - cy) < Rh * Rh; }
-    var a0 = 0; while (a0 < 90 && inB(cx + Rh * Math.sin(a0 * Math.PI / 180), cy - Rh * Math.cos(a0 * Math.PI / 180))) a0 += 0.25;
-    for (k = 0; k <= n; k++) { var a = (a0 + (360 - 2 * a0) * k / n) * Math.PI / 180; pts.push([cx + Rh * Math.sin(a), cy - Rh * Math.cos(a)]); }
-    var b0 = 180; while (b0 > 0 && inC(B.cx + Rb * Math.sin(b0 * Math.PI / 180), B.cy - Rb * Math.cos(b0 * Math.PI / 180))) b0 -= 0.25;
-    for (k = 0; k <= 80; k++) { var t = (-b0 + 2 * b0 * k / 80) * Math.PI / 180; pts.push([B.cx + Rb * Math.sin(t), B.cy - Rb * Math.cos(t)]); }
+    var o = MAP.round, O = o.oct, off = o.W + R3.hullOff, t = off * 0.4142, B = o.bub, Rb = B.r + off, yT = O.y0 - off;
+    var t0 = Math.acos(Math.max(-1, Math.min(1, (B.cy - yT) / Rb))), dx = Rb * Math.sin(t0), pts = [[B.cx + dx, yT]];
+    pts.push([O.x1 - O.c + t, yT], [O.x1 + off, O.y0 + O.c - t], [O.x1 + off, O.y1 - O.c + t], [O.x1 - O.c + t, O.y1 + off],
+      [O.x0 + O.c - t, O.y1 + off], [O.x0 - off, O.y1 - O.c + t], [O.x0 - off, O.y0 + O.c - t], [O.x0 + O.c - t, yT], [B.cx - dx, yT]);
+    for (var k = 0; k <= 80; k++) { var a = -t0 + 2 * t0 * k / 80; pts.push([B.cx + Rb * Math.sin(a), B.cy - Rb * Math.cos(a)]); }
     return pts;
   }
-  var ENG3 = [150, 165, 180, 195, 210];
   function exteriorStatic3(c, sk) {
-    var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff;
+    var o = MAP.round, yb = o.oct.y1 + o.W + R3.hullOff + 6;
     c.lineJoin = 'round';
-    ENG3.forEach(function (a) {
-      var t = a * Math.PI / 180, x = o.cx + (Rh + 6) * Math.sin(t), y = o.cy - (Rh + 6) * Math.cos(t);
-      c.save(); c.translate(x, y); c.rotate(t - Math.PI);
+    o.eng.forEach(function (x) {
+      c.save(); c.translate(x, yb);
       box(c, -32, -20, 64, 78, '#39406a', 12, { lw: 4 });
       for (var k = 0; k < 3; k++) { c.fillStyle = OUT; c.fillRect(-30, 16 + k * 14, 60, 3); c.fillStyle = '#5a66a0'; c.fillRect(-29, 17 + k * 14, 58, 1.5); }
       c.fillStyle = '#242a48'; c.beginPath(); c.moveTo(-26, 58); c.lineTo(-34, 80); c.lineTo(34, 80); c.lineTo(26, 58); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke();
@@ -1361,10 +1357,10 @@
     c.strokeStyle = '#8a94c8'; c.lineWidth = 2.5; c.stroke();
   }
   function exteriorAnim3(c, t) {
-    var o = MAP.round, Rh = o.R.outb + o.W + R3.hullOff;
-    ENG3.forEach(function (a, k) {
-      var tt = a * Math.PI / 180, x = o.cx + (Rh + 6) * Math.sin(tt), y = o.cy - (Rh + 6) * Math.cos(tt), f = 1 + 0.18 * Math.sin(t * 22 + k * 2);
-      c.save(); c.translate(x, y); c.rotate(tt - Math.PI);
+    var o = MAP.round, yb = o.oct.y1 + o.W + R3.hullOff + 6;
+    o.eng.forEach(function (x, k) {
+      var f = 1 + 0.18 * Math.sin(t * 22 + k * 2);
+      c.save(); c.translate(x, yb);
       var g = c.createLinearGradient(0, 80, 0, 80 + 110 * f);
       g.addColorStop(0, 'rgba(200,240,255,0.95)'); g.addColorStop(0.25, 'rgba(255,220,120,0.9)'); g.addColorStop(0.6, 'rgba(255,110,40,0.7)'); g.addColorStop(1, 'rgba(255,60,20,0)');
       c.fillStyle = g; c.beginPath(); c.moveTo(-30, 80); c.quadraticCurveTo(0, 80 + 140 * f, 30, 80); c.fill();
@@ -1402,7 +1398,9 @@
   function wallFaces(c, z, col) {
     c.save(); zonePath(c, z); c.clip('evenodd');
     var TW = TEX['n3-pared'], pat = TW && TW.ok && c.createPattern && c.createPattern(TW.img, 'repeat');
-    zoneLoops(z).forEach(function (L) {
+    zoneLoops(z).forEach(function (L0) {
+      var L = [];   // tramos largos partidos en trozos de ~20, para que una puerta no quite la cara de toda la pared
+      L0.forEach(function (p, i) { if (!i) { L.push(p); return; } var o = L0[i - 1], m = Math.max(1, Math.ceil(Math.hypot(p[0] - o[0], p[1] - o[1]) / 20)); for (var j = 1; j <= m; j++) L.push([o[0] + (p[0] - o[0]) * j / m, o[1] + (p[1] - o[1]) * j / m]); });
       var ccw = signedArea(L) > 0, acc = 0;   // en pantalla (y hacia abajo): área > 0 = sentido del reloj; acc: largo recorrido (la textura sigue sin cortes)
       for (var i = 0; i < L.length - 1; i++, acc += len || 0) {
         var p = L[i], q = L[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len < 0.01) continue;
@@ -1434,7 +1432,7 @@
     });
   }
   function doorDraw(c, d) {
-    var a = d.ang * Math.PI / 180, o = MAP.round, x = o.cx + d.r * Math.sin(a), y = o.cy - d.r * Math.cos(a), W = o.W;
+    var a = d.ang * Math.PI / 180, o = MAP.round, x = d.x + d.w / 2, y = d.y + d.h / 2, W = o.W;   // centro del hueco
     c.save(); c.translate(x, y); c.rotate(a);
     // franja amarilla y negra en el suelo del hueco y marcos de metal a los lados
     c.save(); c.beginPath(); c.rect(-30, -W / 2 - 4, 60, W + 8); c.clip();
