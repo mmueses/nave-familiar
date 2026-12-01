@@ -57,6 +57,7 @@
   tex('n3-pasillo', 'img/mapas/nave3-pasillo.webp?v=1', 200);
   tex('n3-sala', 'img/mapas/nave3-sala.webp?v=1', 180);
   tex('n3-comedor', 'img/mapas/nave3-comedor-suelo.webp?v=1', 150);
+  tex('n3-tab-n', 'img/mapas/nave3-taburete-naranja.webp?v=1', -1); tex('n3-tab-r', 'img/mapas/nave3-taburete-rojo.webp?v=1', -1);   // taburetes recortados de la mesa del comedor
   tex('puente4-frente', 'img/mapas/nave-puente4-frente.webp?v=2', -1);
   ['consola', 'lateral', 'lateral-d', 'asiento'].forEach(function (n) { prop('puente4-' + n, 'nave-puente4-' + n + '.webp'); });
   ['cama', 'escaner', 'armario', 'gotero', 'mesa', 'carrito'].forEach(function (n) { prop('enfermeria-' + n, 'nave-enfermeria-' + n + '.webp'); });
@@ -1573,13 +1574,12 @@
     c.fillStyle = '#1a1f3a'; c.fillRect(cm[0] - 5 * k, cm[1] - 12 * k, 10 * k, 5 * k);
     circ(c, cm[0] + 4 * k, cm[1] - 2 * k, 1.6 * k, '#7ee08a');
     box(c, cm[0] - 3 * k, cm[1] - 3 * k, 6 * k, 5 * k, '#f2f2f2', 1.5, { lw: 1.2 });
-    // taburetes delante de la barra
-    F.stools.forEach(function (q) {
-      c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(q[0] + 2, q[1] + 3 * k, 9 * k, 4 * k, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#5b6488'; c.fillRect(q[0] - 1.8 * k, q[1] - 12 * k, 3.6 * k, 13 * k); c.strokeStyle = OUT; c.lineWidth = 1.5; c.strokeRect(q[0] - 1.8 * k, q[1] - 12 * k, 3.6 * k, 13 * k);
-      c.beginPath(); c.ellipse(q[0], q[1] + 1 * k, 6 * k, 2.6 * k, 0, 0, Math.PI * 2); c.fillStyle = '#6f7aa0'; c.fill(); c.stroke();
-      c.beginPath(); c.ellipse(q[0], q[1] - 13 * k, 8 * k, 4.6 * k, 0, 0, Math.PI * 2); c.fillStyle = '#e0884a'; c.fill(); c.lineWidth = 2; c.stroke();
-      c.beginPath(); c.ellipse(q[0] - 1.5 * k, q[1] - 14.2 * k, 4 * k, 1.6 * k, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(255,230,200,0.45)'; c.fill();
+    // taburetes delante de la barra: los mismos de las mesas (recortados de su imagen)
+    F.stools.forEach(function (q, m) {
+      var T = TEX[m % 2 ? 'n3-tab-r' : 'n3-tab-n'];
+      if (!T || !T.ok) return;
+      var w = 22 * k, hh = w * T.img.height / T.img.width;
+      c.drawImage(T.img, q[0] - w / 2, q[1] + 3 * k - hh, w, hh);
     });
   }
   function cafeAnim3(c, t) {   // vapor de la cafetera
