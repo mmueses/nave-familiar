@@ -348,7 +348,7 @@
       { id: 's6', room: 'bridge', x: CX, y: yc - RB + 112, type: 'maze', name: 'task.course', tex: 'puente4-consola', tw: 160, dy: -6 },
       { id: 's7', room: 'bridge', x: CX - 140, y: yc - 22, type: 'memory', name: 'task.starPairs', tex: 'puente4-lateral', tw: 54, dy: -4 },
       st('em', 'cafe', 278, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
-      st('s1', 'cafe', 334, -27, 'wires', 'task.wires', { tex: 'comedor2-cables', tw: 18, dy: -22 }),   // caja de cables colgada en la pared curva
+      (function () { var e = P(R.inb, -27); return { id: 's1', room: 'cafe', x: e[0], y: e[1] + 20, type: 'wires', name: 'task.wires', tex: 'comedor2-cables', tw: 17, dy: -19, wall: true, rot: -27 }; })(),   // caja de cables colgada en la cara de la pared curva, girada como la pared   // caja de cables colgada en la pared curva, girada como la pared
       st('m1', 'medbay', 290, 78, 'calibrate', 'task.medscan', { tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true }),
       st('m2', 'medbay', 300, 108, 'numbers', 'task.medkit'),
       st('lt', 'electrical', 300, 160, 'lights', 'task.lights'),
@@ -672,7 +672,7 @@
     var k = src.k || 1, H = root.HUELLAS || {};
     src.props.forEach(function (p) { src.drawables.push({ hu: p.id, tex: p.id.replace(/^comedor-/, 'cafe-'), x: p.x, y: p.y, w: p.w }); });
     src.stations.forEach(function (st) {
-      if (st.tex) { if (!st.floor) src.drawables.push({ hu: st.tex, tex: st.tex, x: st.x, y: st.y + (st.dy != null ? st.dy : 18) * k, w: st.tw * k, st: st.id }); }
+      if (st.tex) { if (!st.floor && !st.wall) src.drawables.push({ hu: st.tex, tex: st.tex, x: st.x, y: st.y + (st.dy != null ? st.dy : 18) * k, w: st.tw * k, st: st.id }); }
       else if (st.type === 'emergency') src.drawables.push({ hu: 'comedor-boton', tex: 'cafe-boton', x: st.x, y: st.y + 20 * k, w: 40 * k, st: st.id });
       else {
         var ty = st.type === 'upload' ? 'download' : st.type;

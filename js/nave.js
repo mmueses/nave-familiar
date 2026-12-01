@@ -56,6 +56,7 @@
   tex('n3-pared', 'img/mapas/nave3-pared.webp?v=1', -1);
   tex('n3-pasillo', 'img/mapas/nave3-pasillo.webp?v=1', 200);
   tex('n3-sala', 'img/mapas/nave3-sala.webp?v=1', 180);
+  tex('n3-comedor', 'img/mapas/nave3-comedor-suelo.webp?v=1', 150);
   tex('puente4-frente', 'img/mapas/nave-puente4-frente.webp?v=2', -1);
   ['consola', 'lateral', 'lateral-d', 'asiento'].forEach(function (n) { prop('puente4-' + n, 'nave-puente4-' + n + '.webp'); });
   ['cama', 'escaner', 'armario', 'gotero', 'mesa', 'carrito'].forEach(function (n) { prop('enfermeria-' + n, 'nave-enfermeria-' + n + '.webp'); });
@@ -1083,6 +1084,7 @@
     var i, TT = TEX['tarea-' + (s.type === 'upload' ? 'download' : s.type)];
     if (s.tex && TEX[s.tex] && TEX[s.tex].ok) {   // máquina propia de esta tarea (Enfermería de la Nave (pruebas))
       var T2 = TEX[s.tex], tw2 = s.tw || 36, th2 = tw2 * T2.img.height / T2.img.width, dy2 = s.dy != null ? s.dy : 18;
+      if (s.rot) { c.translate(0, dy2); c.rotate(s.rot * Math.PI / 180); c.translate(0, -dy2); }   // colgada en una pared curva o en diagonal: sigue la pared
       c.drawImage(T2.img, -tw2 / 2, dy2 - th2, tw2, th2);
     } else if (MAP.isShip() && TT && TT.ok) {   // máquina dibujada con Gemini, apoyada 18 por debajo del punto de la tarea
       var tw = TASK_W[s.type] || 36, th = tw * TT.img.height / TT.img.width;
@@ -1306,7 +1308,7 @@
   // Todo se dibuja a partir de las formas de js/map.js: suelos recortados, sombras junto a las paredes, cara de las paredes
   // donde miran hacia nosotros, puertas, carteles, luces, casco y motores. Las texturas del kit de Gemini (K1–K3) entrarán aquí.
   var R3 = { hullOff: 25, F: 22 };
-  var FLOOR3 = { cafe: 'cafe', medbay: 'medbay', reactor: 'reactor', electrical: 'n2-electrical', admin: 'n2-admin', green: 'n2-green',
+  var FLOOR3 = { cafe: 'n3-comedor', medbay: 'medbay', reactor: 'reactor', electrical: 'n2-electrical', admin: 'n2-admin', green: 'n2-green',
     bridge: 'n3-pasillo', security: 'security' };   // las demás salas: suelo del kit (n3-sala)
   function zonePath(c, z) {
     c.beginPath();
