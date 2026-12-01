@@ -1476,6 +1476,7 @@
     MAP.corridors.forEach(function (z) { if (!z.door) outline(c, z); });
     MAP.rooms.forEach(function (r) { outline(c, r); });
     MAP.doors.forEach(function (d) { doorDraw(c, d); });
+    cafe3(c);
     // carteles con el nombre de cada sala
     MAP.rooms.forEach(function (r) {
       var label = tr ? tr(r.name) : r.name;
@@ -1484,7 +1485,81 @@
       c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, r.lx, r.ly + 0.5);
     });
   }
+  // ---------- Comedor de la nave redonda (01-12) ----------
+  // Pieza con volumen a partir de su huella en el suelo: caras que miran hacia abajo (se ven) y la tapa subida h.
+  function extrude(c, pts, h, top, side, lw) {
+    var n = pts.length, i;
+    for (i = 0; i < n; i++) {
+      var p = pts[i], q = pts[(i + 1) % n], nx = q[1] - p[1];   // en sentido horario, la normal de fuera es (dy, -dx)
+      if (-(q[0] - p[0]) <= 0.01) continue;                    // solo las caras que miran hacia abajo
+      c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0], q[1] - h); c.lineTo(p[0], p[1] - h); c.closePath();
+      c.fillStyle = side; c.fill(); c.lineWidth = lw || 2.5; c.strokeStyle = OUT; c.stroke();
+    }
+    c.beginPath(); pts.forEach(function (p, j) { j ? c.lineTo(p[0], p[1] - h) : c.moveTo(p[0], p[1] - h); }); c.closePath();
+    c.fillStyle = top; c.fill(); c.lineWidth = lw || 2.5; c.strokeStyle = OUT; c.stroke();
+  }
+  function cafe3(c) {
+    var F = MAP.cafe3, o = MAP.round; if (!F) return;
+    var k = MAP.scale || 1, h = F.h, bar = F.bar, n = bar.length / 2, i;
+    // dibujo en el suelo alrededor de la mesa de reuniones (donde aparece todo el mundo)
+    var g = F.ring;
+    c.save(); c.translate(g[0], g[1] + 6 * k); c.scale(1, 1);
+    c.beginPath(); c.arc(0, 0, 60 * k, 0, Math.PI * 2); c.lineWidth = 9 * k; c.strokeStyle = 'rgba(255,170,90,0.16)'; c.stroke();
+    c.lineWidth = 2; c.strokeStyle = 'rgba(10,14,30,0.40)'; c.stroke();
+    c.beginPath(); c.arc(0, 0, 70 * k, 0, Math.PI * 2); c.setLineDash([6 * k, 10 * k]); c.lineWidth = 2; c.strokeStyle = 'rgba(255,200,140,0.30)'; c.stroke(); c.setLineDash([]);
+    c.restore();
+    // pantallas de menú en la pared, justo encima de la barra
+    [0.3, 0.66].forEach(function (f) {
+      var j = Math.round(f * (n - 1)), p = bar[j], q = bar[j + 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+      c.save(); c.translate(p[0], p[1] - h - 2 * k); c.rotate(a);
+      box(c, -13 * k, -9 * k, 26 * k, 11 * k, '#1d2547', 2.5, { lw: 2 });
+      c.fillStyle = '#2b3a6e'; rr(c, -11 * k, -7.5 * k, 22 * k, 8 * k, 1.5); c.fill();
+      ['#ffb347', '#7ee08a', '#ff7a7a'].forEach(function (col, m) { c.fillStyle = col; c.fillRect((-9 + m * 6.5) * k, -6 * k, 4.5 * k, 2.6 * k); c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect((-9 + m * 6.5) * k, -2.4 * k, 4.5 * k, 1 * k); });
+      c.restore();
+    });
+    // barra: frente de madera cálida y tapa clara
+    extrude(c, bar, h, '#c3cadc', '#8a5a3c');
+    // franja de luz bajo la tapa y vetas del frente
+    c.beginPath(); for (i = n; i < bar.length; i++) { var b = bar[i]; i === n ? c.moveTo(b[0], b[1] - h + 3 * k) : c.lineTo(b[0], b[1] - h + 3 * k); }
+    c.lineWidth = 2.5 * k; c.strokeStyle = 'rgba(255,200,120,0.75)'; c.stroke();
+    c.beginPath(); for (i = n; i < bar.length; i++) { var b2 = bar[i]; i === n ? c.moveTo(b2[0], b2[1] - 6 * k) : c.lineTo(b2[0], b2[1] - 6 * k); }
+    c.lineWidth = 1.5; c.strokeStyle = 'rgba(40,20,10,0.35)'; c.stroke();
+    // cosas encima: bandejas con comida y una cafetera en la esquina
+    function onTop(f) { var a = bar[Math.round(f * (n - 1))], b = bar[bar.length - 1 - Math.round(f * (n - 1))]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - h]; }
+    [0.16, 0.42, 0.64].forEach(function (f, m) {   // bandeja con un plato de comida y un vaso
+      var p = onTop(f);
+      box(c, p[0] - 10 * k, p[1] - 5 * k, 20 * k, 10 * k, '#e7a35c', 2.5, { lw: 1.6, flat: false });
+      c.beginPath(); c.ellipse(p[0] - 3 * k, p[1], 5.5 * k, 3.6 * k, 0, 0, Math.PI * 2); c.fillStyle = '#f7f7fb'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = OUT; c.stroke();
+      c.beginPath(); c.ellipse(p[0] - 3 * k, p[1] - 0.3 * k, 3 * k, 2 * k, 0, 0, Math.PI * 2); c.fillStyle = ['#7ad36b', '#ff8a5c', '#ffcf5a'][m]; c.fill();
+      circ(c, p[0] + 6 * k, p[1] - 0.5 * k, 2.4 * k, ['#8ad0ff', '#ff7a7a', '#c99a6b'][m], 1);
+    });
+    var cm = onTop(0.86);
+    box(c, cm[0] - 8 * k, cm[1] - 16 * k, 16 * k, 18 * k, '#454f7a', 3, { lw: 2 });
+    c.fillStyle = '#1a1f3a'; c.fillRect(cm[0] - 5 * k, cm[1] - 12 * k, 10 * k, 5 * k);
+    circ(c, cm[0] + 4 * k, cm[1] - 2 * k, 1.6 * k, '#7ee08a');
+    box(c, cm[0] - 3 * k, cm[1] - 3 * k, 6 * k, 5 * k, '#f2f2f2', 1.5, { lw: 1.2 });
+    // taburetes delante de la barra
+    F.stools.forEach(function (q) {
+      c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(q[0] + 2, q[1] + 3 * k, 9 * k, 4 * k, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#5b6488'; c.fillRect(q[0] - 1.8 * k, q[1] - 12 * k, 3.6 * k, 13 * k); c.strokeStyle = OUT; c.lineWidth = 1.5; c.strokeRect(q[0] - 1.8 * k, q[1] - 12 * k, 3.6 * k, 13 * k);
+      c.beginPath(); c.ellipse(q[0], q[1] + 1 * k, 6 * k, 2.6 * k, 0, 0, Math.PI * 2); c.fillStyle = '#6f7aa0'; c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(q[0], q[1] - 13 * k, 8 * k, 4.6 * k, 0, 0, Math.PI * 2); c.fillStyle = '#e0884a'; c.fill(); c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.ellipse(q[0] - 1.5 * k, q[1] - 14.2 * k, 4 * k, 1.6 * k, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(255,230,200,0.45)'; c.fill();
+    });
+  }
+  function cafeAnim3(c, t) {   // vapor de la cafetera
+    var F = MAP.cafe3; if (!F) return;
+    var k = MAP.scale || 1, bar = F.bar, n = bar.length / 2, j = Math.round(0.86 * (n - 1)), a = bar[j], b = bar[bar.length - 1 - j];
+    var x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2 - F.h - 18 * k;
+    for (var m = 0; m < 3; m++) {
+      var f = (t * 0.6 + m / 3) % 1;
+      c.strokeStyle = 'rgba(235,240,255,' + (0.45 * (1 - f)) + ')'; c.lineWidth = 1.6 * k; c.beginPath();
+      for (var z = 0; z <= 6; z++) { var yy = y - f * 16 * k - z * 1.6 * k, xx = x + Math.sin(z * 0.9 + t * 3 + m) * 2.2 * k; z ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+      c.stroke();
+    }
+  }
   function animDecor3(c, t) {
+    cafeAnim3(c, t);
     var o = MAP.round;
     bridgeFront3(c, t);
     // reactor: núcleo que late

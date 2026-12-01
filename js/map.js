@@ -320,6 +320,7 @@
     // Anillo de dentro: 4 salas en cuña entre los pasillos en diagonal (media anchura 35 + pared)
     [['cafe', 'room.cafe', 0, '#3b4a6b'], ['medbay', 'room.medbay', 90, '#3e5d6e'], ['electrical', 'room.electrical', 180, '#4d4630'], ['lab', 'room.lab', 270, '#3f5e57']].forEach(function (s) {
       var m = s[2], pts = sector(R.ina, R.inb, m - 45, 35 + W, m + 45, 35 + W), c = P((R.ina + R.inb) / 2, m), l = P(R.inb - 26, m);
+      if (s[0] === 'cafe') l = P(R.ina + 18, 0);   // cartel abajo, para no tapar la mesa
       rooms.push(poly(s[0], s[1], pts, s[3], { lx: l[0], ly: l[1], mid: c, ang: m, ring: 'in' }));
     });
     // Anillo de fuera: 10 salas hasta el casco; a los lados del pasillo del Puente dejan una pared
@@ -346,8 +347,8 @@
     var stations = [
       { id: 's6', room: 'bridge', x: CX, y: yc - RB + 112, type: 'maze', name: 'task.course', tex: 'puente4-consola', tw: 160, dy: -6 },
       { id: 's7', room: 'bridge', x: CX - 140, y: yc - 22, type: 'memory', name: 'task.starPairs', tex: 'puente4-lateral', tw: 54, dy: -4 },
-      st('em', 'cafe', 300, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
-      st('s1', 'cafe', 320, -30, 'wires', 'task.wires'),
+      st('em', 'cafe', 278, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
+      st('s1', 'cafe', 334, -27, 'wires', 'task.wires', { tex: 'comedor2-cables', tw: 18, dy: -22 }),   // caja de cables colgada en la pared curva
       st('m1', 'medbay', 290, 78, 'calibrate', 'task.medscan', { tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true }),
       st('m2', 'medbay', 300, 108, 'numbers', 'task.medkit'),
       st('lt', 'electrical', 300, 160, 'lights', 'task.lights'),
@@ -392,17 +393,26 @@
     edges.push(['reactor', 'i90'], ['reactor', 'i270'], ['cafe', 'i0'], ['electrical', 'i180'], ['bridge', 'o0']);
     [['cafe', 0], ['medbay', 90], ['electrical', 180], ['lab', 270]].forEach(function (e) { edges.push([e[0], 'o' + e[1]]); });
     OUTER.forEach(function (s, i) { edges.push([s[0], 'o' + (i * 36 + 18)]); });
+    function pr(id, r, a, w) { var p = P(r, a); return { id: id, x: p[0], y: p[1], w: w }; }
     var labels = {}; rooms.forEach(function (r) { labels[r.id] = [r.lx, r.ly]; });
-    var sp = P(250, 0);
+    var sp = P(266, 0);   // todos aparecen alrededor de la mesa de reuniones del Comedor
+    // Comedor (01-12): barra curva pegada a la pared de fuera, a la derecha de la puerta, hasta la pared en diagonal; taburetes delante
+    var bar = sector(336, R.inb, 9, 0, 45, 35 + W), stools = [16, 25, 34].map(function (a) { return P(318, a); });
+    function oct(x, y, r) { var o = []; for (var i = 0; i < 8; i++) o.push([x + r * Math.cos(i * Math.PI / 4), y + r * 0.6 * Math.sin(i * Math.PI / 4)]); return o; }
     return {
       id: 'nave3', name: 'map.nave3', w: 1400, h: 1640, wallFace: 26, charScale: 1.25,
       props: [
         { id: 'puente4-lateral-d', x: CX + 140, y: yc - 26, w: 54 },   // consola de la derecha (la de la izquierda en espejo)
-        { id: 'puente4-asiento', x: CX, y: yc - RB + 94, w: 28 }      // asiento del capitán, dentro de la consola curva
+        { id: 'puente4-asiento', x: CX, y: yc - RB + 94, w: 28 },     // asiento del capitán, dentro de la consola curva
+        // Comedor (01-12): a la izquierda de la puerta de arriba, expendedora y papelera contra la pared; mesa; plantas en las esquinas
+        pr('comedor2-maquina', 333, -15, 29), pr('comedor-papelera', 337, -7, 17), pr('comedor-mesa', 298, -25, 70),
+        pr('comedor-planta', 336, -33, 26), pr('comedor-planta', 232, -26, 24)
       ],
       round: { cx: CX, cy: CY, W: W, R: R, bridgeY: by, bub: { cx: CX, cy: yc, r: RB } }, doors: doors,
       rooms: rooms, corridors: corridors, stations: stations, vents: vents, cameras: cameras, labels: labels,
-      spawn: { x: sp[0], y: sp[1], r: 30 }, nodes: nodes, edges: edges
+      spawn: { x: sp[0], y: sp[1], r: 76 }, nodes: nodes, edges: edges,
+      solids: [{ pts: bar }].concat(stools.map(function (q) { return { pts: oct(q[0], q[1] + 2, 10) }; })),
+      cafe: { bar: bar, h: 22, stools: stools, ring: P(278, 0) }
     };
   })();
 
@@ -626,7 +636,8 @@
       cameras: d.cameras.map(R), holes: (d.holes || []).map(R), labels: d.labels,
       spawn: { x: sc(d.spawn.x, k), y: sc(d.spawn.y, k), r: sc(d.spawn.r, k) }, nodes: nodes, edges: d.edges,
       props: d.props && d.props.map(function (p) { return { id: p.id, x: p.x * k, y: p.y * k, w: p.w * k }; }),
-      solids: d.solids && d.solids.map(function (o) { return { x0: o.x0 * k, y0: o.y0 * k, x1: o.x1 * k, y1: o.y1 * k }; }),
+      solids: d.solids && d.solids.map(function (o) { return o.pts ? { pts: o.pts.map(function (p) { return [p[0] * k, p[1] * k]; }) } : { x0: o.x0 * k, y0: o.y0 * k, x1: o.x1 * k, y1: o.y1 * k }; }),
+      cafe: d.cafe && { bar: d.cafe.bar.map(function (p) { return [p[0] * k, p[1] * k]; }), h: d.cafe.h * k, stools: d.cafe.stools.map(function (p) { return [p[0] * k, p[1] * k]; }), ring: [d.cafe.ring[0] * k, d.cafe.ring[1] * k] },
       round: d.round && (function (o) { var R2 = {}; for (var q in o.R) R2[q] = o.R[q] * k; return { cx: o.cx * k, cy: o.cy * k, W: o.W * k, R: R2, bridgeY: o.bridgeY * k, bub: { cx: o.bub.cx * k, cy: o.bub.cy * k, r: o.bub.r * k } }; })(d.round),
       k: k
     };
@@ -637,7 +648,8 @@
     MAP.holes = src.holes || [];
     MAP.rects = MAP.rooms.concat(MAP.corridors);
     MAP.props = src.props || [];
-    MAP.round = src.round || null;   // nave redonda: centro, radios y grosor de pared (para dibujarla)
+    MAP.round = src.round || null;
+    MAP.cafe3 = src.cafe || null;   // nave redonda: barra y taburetes del Comedor (los dibuja js/nave.js)   // nave redonda: centro, radios y grosor de pared (para dibujarla)
     MAP.doors = MAP.corridors.filter(function (o) { return o.door; });
     if (!src.drawables) build(src);
     MAP.drawables = src.drawables; MAP.obstacles = src.obstacles;
@@ -678,7 +690,7 @@
       }
       sh.forEach(function (o) { src.obstacles.push(o); });
     });
-    (src.solids || []).forEach(function (o) { src.obstacles.push({ t: 'r', x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 }); });
+    (src.solids || []).forEach(function (o) { src.obstacles.push(o.pts ? { t: 'p', pts: o.pts } : { t: 'r', x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 }); });
     src.obstacles.forEach(function (o) {   // caja envolvente, para descartar rápido
       if (o.t === 'e') { o.bx0 = o.cx - o.rx; o.bx1 = o.cx + o.rx; o.by0 = o.cy - o.ry; o.by1 = o.cy + o.ry; }
       else if (o.t === 'r') { o.bx0 = o.x0; o.bx1 = o.x1; o.by0 = o.y0; o.by1 = o.y1; }
