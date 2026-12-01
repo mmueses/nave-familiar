@@ -1082,7 +1082,8 @@
       c.beginPath(); c.arc(0, 0, 24 + p * 4, 0, Math.PI * 2); c.stroke();
     }
     var i, TT = TEX['tarea-' + (s.type === 'upload' ? 'download' : s.type)];
-    if (s.tex && TEX[s.tex] && TEX[s.tex].ok) {   // máquina propia de esta tarea (Enfermería de la Nave (pruebas))
+    if (s.tex === 'nada') { /* su máquina la dibuja el aspecto de la sala (pieza con volumen en la pared) */ }
+    else if (s.tex && TEX[s.tex] && TEX[s.tex].ok) {   // máquina propia de esta tarea (Enfermería de la Nave (pruebas))
       var T2 = TEX[s.tex], tw2 = s.tw || 36, th2 = tw2 * T2.img.height / T2.img.width, dy2 = s.dy != null ? s.dy : 18;
       if (s.rot) { c.translate(0, dy2); c.rotate(s.rot * Math.PI / 180); c.translate(0, -dy2); }   // colgada en una pared curva o en diagonal: sigue la pared
       c.drawImage(T2.img, -tw2 / 2, dy2 - th2, tw2, th2);
@@ -1500,6 +1501,39 @@
     c.beginPath(); pts.forEach(function (p, j) { j ? c.lineTo(p[0], p[1] - h) : c.moveTo(p[0], p[1] - h); }); c.closePath();
     c.fillStyle = top; c.fill(); c.lineWidth = lw || 2.5; c.strokeStyle = OUT; c.stroke();
   }
+  // Pieza con volumen contra una pared curva: huella [atrás-izq, atrás-der, delante-der, delante-izq] girada como la pared.
+  // Se ve el lateral que mira hacia abajo, la tapa y el frente con la imagen de Gemini puesta con las aristas verticales rectas.
+  function wallUnit(c, u) {
+    var D = 0.45;   // la tapa y los lados se ven más cortos que la huella real (como en el resto de piezas: se ve sobre todo el frente)
+    var P0 = [0, 1].map(function (i) { var b = u.pts[i], f = u.pts[3 - i]; return [f[0] + (b[0] - f[0]) * D, f[1] + (b[1] - f[1]) * D]; }).concat([u.pts[2], u.pts[3]]), up = u.h + u.e;
+    function q(p, z) { return [p[0], p[1] - z]; }
+    function face(a, b, col) {
+      var A = q(a, u.e), B = q(b, u.e);
+      c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(B[0], B[1] - u.h); c.lineTo(A[0], A[1] - u.h); c.closePath();
+      c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+    }
+    if (u.e > 0) {   // colgada: sombra en la pared debajo
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.moveTo(P0[3][0], P0[3][1] - u.e + 3); c.lineTo(P0[2][0], P0[2][1] - u.e + 3); c.lineTo(P0[1][0], P0[1][1] - u.e * 0.4); c.lineTo(P0[0][0], P0[0][1] - u.e * 0.4); c.closePath(); c.fill();
+    } else {          // en el suelo: sombra de apoyo
+      c.fillStyle = 'rgba(0,0,0,0.30)'; c.beginPath(); P0.forEach(function (p, i) { i ? c.lineTo(p[0] + 3, p[1] + 3) : c.moveTo(p[0] + 3, p[1] + 3); }); c.closePath(); c.fill();
+    }
+    // laterales: izquierdo (de atrás-izq a delante-izq) o derecho (de delante-der a atrás-der), el que mire hacia abajo
+    var tx = P0[1][0] - P0[0][0], ty = P0[1][1] - P0[0][1];
+    if (ty < -0.01) face(P0[0], P0[3], u.side);   // pared que sube hacia la derecha: se ve el lado izquierdo
+    if (ty > 0.01) face(P0[2], P0[1], u.side);    // pared que baja hacia la derecha: se ve el lado derecho
+    // tapa
+    c.beginPath(); P0.forEach(function (p, i) { i ? c.lineTo(p[0], p[1] - up) : c.moveTo(p[0], p[1] - up); }); c.closePath();
+    c.fillStyle = u.top; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+    // frente con la imagen
+    var T = TEX[u.tex], fl = q(P0[3], u.e), fr = q(P0[2], u.e);
+    if (T && T.ok) {
+      var iw = T.img.width, ih = T.img.height;
+      c.save(); c.transform((fr[0] - fl[0]) / iw, (fr[1] - fl[1]) / iw, 0, u.h / ih, fl[0], fl[1] - u.h);
+      c.drawImage(T.img, 0, 0); c.restore();
+    } else face(P0[3], P0[2], u.side);
+    c.beginPath(); c.moveTo(fl[0], fl[1]); c.lineTo(fr[0], fr[1]); c.lineTo(fr[0], fr[1] - u.h); c.lineTo(fl[0], fl[1] - u.h); c.closePath();
+    c.lineWidth = 2.5; c.strokeStyle = OUT; c.stroke();
+  }
   function cafe3(c) {
     var F = MAP.cafe3, o = MAP.round; if (!F) return;
     var k = MAP.scale || 1, h = F.h, bar = F.bar, n = bar.length / 2, i;
@@ -1519,6 +1553,7 @@
       ['#ffb347', '#7ee08a', '#ff7a7a'].forEach(function (col, m) { c.fillStyle = col; c.fillRect((-9 + m * 6.5) * k, -6 * k, 4.5 * k, 2.6 * k); c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect((-9 + m * 6.5) * k, -2.4 * k, 4.5 * k, 1 * k); });
       c.restore();
     });
+    (F.units || []).forEach(function (u) { wallUnit(c, u); });
     // barra: frente de madera cálida y tapa clara
     extrude(c, bar, h, '#c3cadc', '#8a5a3c');
     // franja de luz bajo la tapa y vetas del frente

@@ -348,7 +348,7 @@
       { id: 's6', room: 'bridge', x: CX, y: yc - RB + 112, type: 'maze', name: 'task.course', tex: 'puente4-consola', tw: 160, dy: -6 },
       { id: 's7', room: 'bridge', x: CX - 140, y: yc - 22, type: 'memory', name: 'task.starPairs', tex: 'puente4-lateral', tw: 54, dy: -4 },
       st('em', 'cafe', 278, 0, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
-      (function () { var e = P(R.inb, -21.5); return { id: 's1', room: 'cafe', x: e[0], y: e[1] + 20, type: 'wires', name: 'task.wires', tex: 'comedor2-cables', tw: 17, dy: -17, wall: true }; })(),   // caja de cables de pie contra la cara de la pared curva (recta, sin girar: así la pidió el usuario)   // caja de cables colgada en la pared curva, girada como la pared
+      (function () { var e = P(R.inb - 26, -25); return { id: 's1', room: 'cafe', x: e[0], y: e[1], type: 'wires', name: 'task.wires', tex: 'nada', tw: 1, wall: true }; })(),   // la caja de cables es una pieza con volumen en la pared (ver cafe.units); aquí solo el punto de la tarea   // caja de cables colgada en la pared curva, girada como la pared
       st('m1', 'medbay', 290, 78, 'calibrate', 'task.medscan', { tex: 'enfermeria3-escaner', tw: 50, dy: 15, floor: true }),
       st('m2', 'medbay', 300, 108, 'numbers', 'task.medkit'),
       st('lt', 'electrical', 300, 160, 'lights', 'task.lights'),
@@ -398,6 +398,14 @@
     var sp = P(266, 0);   // todos aparecen alrededor de la mesa de reuniones del Comedor
     // Comedor (01-12): barra curva pegada a la pared de fuera, a la derecha de la puerta, hasta la pared en diagonal; taburetes delante
     var bar = sector(336, R.inb, 9, 0, 45, 35 + W), stools = [16, 25, 34].map(function (a) { return P(318, a); });
+    // Piezas con volumen contra la pared curva (01-12): caja en planta girada como la pared; el frente es la imagen de Gemini (de frente),
+    // los lados y la tapa los pone el código. Cerca de los extremos se ve más el lateral, como pidió el usuario.
+    function unit(tex, a, w, d, h, e, top, side) {
+      var cb = P(R.inb, a), t = [Math.cos(rad(a)), Math.sin(rad(a))], n = [-Math.sin(rad(a)), Math.cos(rad(a))];
+      var bl = [cb[0] - t[0] * w / 2, cb[1] - t[1] * w / 2], br = [cb[0] + t[0] * w / 2, cb[1] + t[1] * w / 2];
+      return { tex: tex, pts: [bl, br, [br[0] + n[0] * d, br[1] + n[1] * d], [bl[0] + n[0] * d, bl[1] + n[1] * d]], h: h, e: e || 0, top: top, side: side };
+    }
+    var units = [unit('comedor2-maquina', -14, 30, 18, 48, 0, '#f08a3c', '#b9561c'), unit('comedor2-cables', -25, 17, 5, 27, 16, '#c9cdd8', '#8d93a8')];
     function oct(x, y, r) { var o = []; for (var i = 0; i < 8; i++) o.push([x + r * Math.cos(i * Math.PI / 4), y + r * 0.6 * Math.sin(i * Math.PI / 4)]); return o; }
     return {
       id: 'nave3', name: 'map.nave3', w: 1400, h: 1640, wallFace: 26, charScale: 1.25,
@@ -405,14 +413,14 @@
         { id: 'puente4-lateral-d', x: CX + 140, y: yc - 26, w: 54 },   // consola de la derecha (la de la izquierda en espejo)
         { id: 'puente4-asiento', x: CX, y: yc - RB + 94, w: 28 },     // asiento del capitán, dentro de la consola curva
         // Comedor (01-12): a la izquierda de la puerta de arriba, expendedora y papelera contra la pared; mesa; plantas en las esquinas
-        pr('comedor2-maquina', 333, -15, 29), pr('comedor-papelera', 337, -7, 17), pr('comedor-mesa', 298, -25, 70),
+        pr('comedor-papelera', 337, -7, 17), pr('comedor-mesa', 298, -25, 70),
         pr('comedor-planta', 336, -33, 26), pr('comedor-planta', 232, -26, 24)
       ],
       round: { cx: CX, cy: CY, W: W, R: R, bridgeY: by, bub: { cx: CX, cy: yc, r: RB } }, doors: doors,
       rooms: rooms, corridors: corridors, stations: stations, vents: vents, cameras: cameras, labels: labels,
       spawn: { x: sp[0], y: sp[1], r: 76 }, nodes: nodes, edges: edges,
-      solids: [{ pts: bar }].concat(stools.map(function (q) { return { pts: oct(q[0], q[1] + 2, 10) }; })),
-      cafe: { bar: bar, h: 22, stools: stools, ring: P(278, 0) }
+      solids: [{ pts: bar }, { pts: units[0].pts }].concat(stools.map(function (q) { return { pts: oct(q[0], q[1] + 2, 10) }; })),
+      cafe: { bar: bar, h: 22, stools: stools, ring: P(278, 0), units: units }
     };
   })();
 
@@ -637,7 +645,8 @@
       spawn: { x: sc(d.spawn.x, k), y: sc(d.spawn.y, k), r: sc(d.spawn.r, k) }, nodes: nodes, edges: d.edges,
       props: d.props && d.props.map(function (p) { return { id: p.id, x: p.x * k, y: p.y * k, w: p.w * k }; }),
       solids: d.solids && d.solids.map(function (o) { return o.pts ? { pts: o.pts.map(function (p) { return [p[0] * k, p[1] * k]; }) } : { x0: o.x0 * k, y0: o.y0 * k, x1: o.x1 * k, y1: o.y1 * k }; }),
-      cafe: d.cafe && { bar: d.cafe.bar.map(function (p) { return [p[0] * k, p[1] * k]; }), h: d.cafe.h * k, stools: d.cafe.stools.map(function (p) { return [p[0] * k, p[1] * k]; }), ring: [d.cafe.ring[0] * k, d.cafe.ring[1] * k] },
+      cafe: d.cafe && { bar: d.cafe.bar.map(function (p) { return [p[0] * k, p[1] * k]; }), h: d.cafe.h * k, stools: d.cafe.stools.map(function (p) { return [p[0] * k, p[1] * k]; }), ring: [d.cafe.ring[0] * k, d.cafe.ring[1] * k],
+        units: (d.cafe.units || []).map(function (u) { return { tex: u.tex, pts: u.pts.map(function (p) { return [p[0] * k, p[1] * k]; }), h: u.h * k, e: u.e * k, top: u.top, side: u.side }; }) },
       round: d.round && (function (o) { var R2 = {}; for (var q in o.R) R2[q] = o.R[q] * k; return { cx: o.cx * k, cy: o.cy * k, W: o.W * k, R: R2, bridgeY: o.bridgeY * k, bub: { cx: o.bub.cx * k, cy: o.bub.cy * k, r: o.bub.r * k } }; })(d.round),
       k: k
     };
