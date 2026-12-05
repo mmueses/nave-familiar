@@ -740,7 +740,8 @@
         m.voteStart = this.now;
         var vt = this.settings.voteTime;
         m.end = this.now + vt;
-        voters.forEach(function (p) { if (self.isBotNow(p)) p.voteAt = self.now + rnd(vt * 0.35, vt * 0.75); });
+        // 05-12: los bots votan antes (entre el 10 % y el 40 % del tiempo, como mucho a los 25 s): con 60 s parecía que no votaban
+        voters.forEach(function (p) { if (self.isBotNow(p)) p.voteAt = self.now + rnd(Math.min(vt * 0.1, 4), Math.min(vt * 0.4, 25)); });
         this.onEvent('voteStart');
       }
       return;
@@ -802,10 +803,10 @@
       for (var k in hv) if (hv[k] > n) { top = k; n = hv[k]; }
       return top;
     }
-    // Cuánto arrastra un voto: 1 voto → 0,45; 2 → 0,7; 3 o más → 1 (varias personas de acuerdo pesan como una conversación)
+    // Cuánto arrastra un voto: 1 voto → 0,7; 2 → 0,85; 3 o más → 1 (05-12 tarde: con 0,45 la hija veía que los bots votaban poco) (varias personas de acuerdo pesan como una conversación)
     function weight(id, filter) {
       var n = 0; self.voters().forEach(function (o) { if (o.vote === id && o !== p && filter(o)) n++; });
-      return n >= 3 ? 1 : n === 2 ? 0.7 : 0.45;
+      return n >= 3 ? 1 : n === 2 ? 0.85 : 0.7;
     }
     var claims = (this.meeting && this.meeting.claims) || {};
     if (p.role === 'imp') {
@@ -830,7 +831,7 @@
     var sus = Object.keys(p.suspects || {}).filter(function (id) { var o = self.players[id]; return o && !self.isGhost(o); });
     if (sus.length && Math.random() < B.suspect) return pick(sus);
     // sin pistas: casi siempre saltan (los difíciles casi nunca votan al azar)
-    var rand = { easy: 0.25, normal: 0.12, hard: 0.04 }[this.settings.botLevel] || 0.25;
+    var rand = { easy: 0.4, normal: 0.25, hard: 0.1 }[this.settings.botLevel] || 0.4;
     return Math.random() > rand || !candidates.length ? 'skip' : pick(candidates).id;
   };
 
