@@ -23,7 +23,7 @@
     vision: 205, visionDark: 90, impVision: 230, ghostVision: 340, camRange: 390,
     freezeCd: 25, freezeCdStart: 15, sabCd: 40, sabCdStart: 20, meetingCdStart: 12,
     reactorTime: 45,
-    splashTime: 2.5, discussTime: 30, voteTime: 35, ejectTime: 8, introTime: 6,
+    splashTime: 2.5, discussTime: 30, voteTime: 35, ejectTime: 12, resultsTime: 4, introTime: 6,   // 05-12: los 4 primeros s de la expulsión, el móvil enseña quién votó a quién
     tasksPerPlayer: 5, maxHumans: 12, maxTotal: 20, minTotal: 5,
     humanImpWeight: 2,    // papeletas de cada persona en el sorteo de impostor (cada bot tiene 1)
     impStagger: 0.5,      // con 2 o más impostores, el segundo empieza con media espera de retraso
@@ -778,6 +778,7 @@
     res.confirm = this.settings.confirmEjects;
     res.anon = this.settings.anonVotes;
     if (!res.confirm) { delete res.wasImp; res.impsLeft = null; }
+    res.ids = this.voters().map(function (p) { return p.id; });   // quiénes votaban (para la cuadrícula de resultados)
     res.votes = {};
     this.voters().forEach(function (p, i) { res.votes[res.anon ? ('a' + i) : p.id] = p.vote === undefined ? null : p.vote; });
     this.ejectRes = res;

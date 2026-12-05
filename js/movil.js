@@ -904,7 +904,47 @@
   $('btnReady').onclick = function () { act('ready'); };
 
   // ---------- Resultado y final ----------
+  // Resultado de la votación (05-12, como en Among Us): la misma cuadrícula con las caritas de quién votó a cada uno
+  function renderResults() {
+    var r = s.res;
+    show('sMeeting');
+    $('splash').classList.add('hidden');
+    $('mDiscuss').classList.add('hidden');
+    $('mVote').classList.remove('hidden');
+    $('mTimer').textContent = '';
+    $('mReason').textContent = r.ejected ? t('tv.ejected', { name: rname(r.ejected) }) : t('tv.noEject') + ' ' + (r.tie ? t('tv.tie') : t('tv.skipped'));
+    if (!changed('res', JSON.stringify(r) + I18N.lang)) return;
+    $('voteTitle').classList.remove('hidden');
+    $('voteTitle').textContent = t('ph.results');
+    var ids = r.ids || [], n = ids.length, list = $('voteList'); list.innerHTML = '';
+    list.className = 'votegrid res ' + (n <= 8 ? 'g2' : n <= 12 ? 'g3' : 'g4');
+    var av = n <= 8 ? 40 : n <= 12 ? 38 : 32, mini = n <= 8 ? 22 : n <= 12 ? 19 : 15;
+    function faces(target) {
+      var row = document.createElement('div'); row.className = 'vfaces';
+      for (var v in r.votes) {
+        if (r.votes[v] !== target) continue;
+        if (r.anon || !s.roster[v]) { var d = document.createElement('span'); d.className = 'vanon'; d.style.width = d.style.height = mini + 'px'; row.appendChild(d); }
+        else row.appendChild(DRAW.avatarCanvas(rcol(v), mini, { look: rlook(v) }));
+      }
+      return row;
+    }
+    ids.forEach(function (id) {
+      var b = document.createElement('button'); b.disabled = true;
+      b.className = 'vcard' + (r.ejected === id ? ' out' : '') + (id === pid ? ' me' : '');
+      b.appendChild(DRAW.avatarCanvas(rcol(id), av, { look: rlook(id) }));
+      var col = document.createElement('div'); col.className = 'vcol';
+      var nm = document.createElement('span'); nm.className = 'vname'; nm.textContent = rname(id); col.appendChild(nm);
+      col.appendChild(faces(id)); b.appendChild(col);
+      if (r.votes[id] === null && !r.anon) { var v = document.createElement('span'); v.className = 'vtag none'; v.textContent = t('ph.noVoteTag'); b.appendChild(v); }
+      list.appendChild(b);
+    });
+    var sk = document.createElement('div'); sk.className = 'skip vskip';
+    var lab = document.createElement('span'); lab.textContent = '⏭ ' + t('tv.skipVotes'); sk.appendChild(lab); sk.appendChild(faces('skip'));
+    list.appendChild(sk);
+  }
   function renderEject() {
+    var RT = (window.NAVE_CFG && NAVE_CFG.resultsTime) || 0;
+    if (s.since < RT && s.res && s.res.ids) { renderResults(); return; }
     show('sInfo');
     var r = s.res;
     if (!ejectAnim || ejectAnim.res !== JSON.stringify(r)) ejectAnim = { res: JSON.stringify(r), t0: performance.now(), color: r.ejected ? s.roster[r.ejected].c : null, look: r.ejected ? s.roster[r.ejected].k : null };
@@ -913,7 +953,7 @@
     $('xpBox').classList.add('hidden');
     $('infoIcon').textContent = '';
     $('infoTitle').textContent = '';
-    var typed = s.since > 2;
+    var typed = s.since > RT + 2;
     if (r.ejected) {
       $('infoText').textContent = t('tv.ejected', { name: rname(r.ejected) });
       $('infoSub').textContent = typed && r.confirm ? (r.wasImp ? t('tv.wasImp', { name: rname(r.ejected) }) : t('tv.wasNotImp', { name: rname(r.ejected) })) + ' ' + impsLeft(r.impsLeft) : '';

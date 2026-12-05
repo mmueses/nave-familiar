@@ -270,6 +270,12 @@
       }));
     });
   }
+  // 05-12: carita del que votó (gris si los votos son anónimos)
+  function voterFace(id, r) {
+    var sz = Math.max(16, Math.round(window.innerWidth * 0.018)), p = game.players[id];
+    if (r.anon || !p) { var d = document.createElement('span'); d.style.background = '#8a90a8'; return d; }
+    var c = DRAW.avatarCanvas(hex(id), sz, { look: p.look }); c.className = 'face'; return c;
+  }
   var ejectShown = null;
   function renderEject() {
     var r = game.ejectRes;
@@ -293,14 +299,14 @@
       grid.appendChild(card(p, function (c) {
         if (r.ejected === p.id) c.classList.add('out');
         var v = document.createElement('div'); v.className = 'votes';
-        for (var id in r.votes) if (r.votes[id] === p.id) { var d = document.createElement('span'); d.style.background = hex(id); v.appendChild(d); }
+        for (var id in r.votes) if (r.votes[id] === p.id) v.appendChild(voterFace(id, r));
         c.appendChild(v);
       }));
     });
     var sk = document.createElement('div'); sk.className = 'mcard';
     sk.innerHTML = '<div style="font-size:3vw">⏭</div><div>' + t('tv.skipVotes') + '</div>';
     var v2 = document.createElement('div'); v2.className = 'votes';
-    for (var id in r.votes) if (r.votes[id] === 'skip') { var d2 = document.createElement('span'); d2.style.background = hex(id); v2.appendChild(d2); }
+    for (var id in r.votes) if (r.votes[id] === 'skip') v2.appendChild(voterFace(id, r));
     sk.appendChild(v2); grid.appendChild(sk);
   }
   var endShown = null;
