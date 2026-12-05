@@ -219,6 +219,7 @@
   function renderTalk() {
     var talk = game.talkNow(), box = $('tvTalk');
     var k = JSON.stringify(talk) + I18N.lang;
+    $('sMeeting').classList.toggle('many', game.list().length > 12);
     if (k === talkKey) return;
     var isNew = talk.length > Math.max(0, box.childElementCount - 1);
     talkKey = k;

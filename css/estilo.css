@@ -462,3 +462,9 @@ input:focus { border-color: #ffe66b; outline: none; box-shadow: 0 0 0 4px rgba(2
 .diag:empty { display: none; }
 #sWait .diag { background: rgba(10,12,28,0.7); border-radius: 12px; padding: 10px 14px; max-width: 92vw; }
 #sWait #btnLeave { margin-top: 18px; }
+
+/* 05-12: más de 12 jugadores (hasta 20): tarjetas de la reunión más pequeñas */
+.tv #sMeeting.many .mgrid { grid-template-columns: repeat(7, 1fr); gap: 0.7vw; margin-top: 1vw; }
+.tv #sMeeting.many .mcard { font-size: 1.15vw; padding: 0.5vw; }
+.tv #sMeeting.many .mcard canvas { width: 3.6vw !important; height: auto !important; }
+.tv #sMeeting.many.withTalk .mcard { width: 7.2vw; }

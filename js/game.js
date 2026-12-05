@@ -8,9 +8,14 @@
     { id: 'red', hex: '#e5484d' }, { id: 'blue', hex: '#3e7bfa' }, { id: 'green', hex: '#30a46c' },
     { id: 'pink', hex: '#f76bb5' }, { id: 'orange', hex: '#f5a524' }, { id: 'yellow', hex: '#f2d63a' },
     { id: 'purple', hex: '#8e4ec6' }, { id: 'cyan', hex: '#2ec5ce' }, { id: 'white', hex: '#e8e8ee' },
-    { id: 'lime', hex: '#99d52a' }, { id: 'brown', hex: '#9a6a3a' }, { id: 'gray', hex: '#7d8597' }
+    { id: 'lime', hex: '#99d52a' }, { id: 'brown', hex: '#9a6a3a' }, { id: 'gray', hex: '#7d8597' },
+    // 05-12: hasta 20 jugadores
+    { id: 'maroon', hex: '#8c1d2c' }, { id: 'navy', hex: '#1f3a8a' }, { id: 'mint', hex: '#8fe3c0' },
+    { id: 'coral', hex: '#ff8a73' }, { id: 'tan', hex: '#d8b98a' }, { id: 'black', hex: '#3a3a44' },
+    { id: 'rose', hex: '#c9378a' }, { id: 'olive', hex: '#7a8a2e' }
   ];
-  var BOT_NAMES = ['Robi', 'Luna', 'Chispa', 'Nube', 'Pixel', 'Cometa', 'Tornillo', 'Estrella', 'Bolita', 'Rayo', 'Lupa', 'Trueno'];
+  var BOT_NAMES = ['Robi', 'Luna', 'Chispa', 'Nube', 'Pixel', 'Cometa', 'Tornillo', 'Estrella', 'Bolita', 'Rayo', 'Lupa', 'Trueno',
+    'Brisa', 'Turbo', 'Galleta', 'Menta', 'Burbuja', 'Faro', 'Coco', 'Saltarín'];
 
   var CFG = {
     speed: 215, radius: 10,
@@ -19,7 +24,7 @@
     freezeCd: 25, freezeCdStart: 15, sabCd: 40, sabCdStart: 20, meetingCdStart: 12,
     reactorTime: 45,
     splashTime: 2.5, discussTime: 30, voteTime: 35, ejectTime: 8, introTime: 6,
-    tasksPerPlayer: 5, maxHumans: 12, maxTotal: 12, minTotal: 5,
+    tasksPerPlayer: 5, maxHumans: 12, maxTotal: 20, minTotal: 5,
     humanImpWeight: 2,    // papeletas de cada persona en el sorteo de impostor (cada bot tiene 1)
     impStagger: 0.5,      // con 2 o más impostores, el segundo empieza con media espera de retraso
     afterMeetingCd: 0.6,  // tras una reunión, la espera para congelar empieza en este % (con 2 o más impostores, completa)
@@ -70,7 +75,7 @@
     return s;
   };
   // Espera para congelar recomendada según los impostores (probado con partidas simuladas: ~50 % cada bando)
-  Game.REC_FREEZE = { 1: 15, 2: 45, 3: 45 };
+  Game.REC_FREEZE = { 1: 15, 2: 45, 3: 45, 4: 45, 5: 45 };
   // Dificultad de los bots
   Game.BOT = {
     easy:   { speed: 0.7,  task: [12, 18], idle: [4, 9], huntDelay: [8, 18], wander: 0.3,  notice: 0.45, witness: 0.6,  ventSee: 0.3, lightsDelay: 6, reactorDelay: 4,   reactorFixers: 2,
@@ -80,8 +85,8 @@
     hard:   { speed: 0.92, task: [9, 14],  idle: [1, 2], huntDelay: [0, 0.5], wander: 0.05, notice: 0.95, witness: 1,    ventSee: 1,   lightsDelay: 2, reactorDelay: 1.5, reactorFixers: 3,
               follow: 0.35, suspect: 0.35, freeze: 10,  sab: 0.06,  reactorShare: 0.3,  ventEscape: 0.95, selfReport: 0.2,  impFollow: 0.85, memory: 30 }
   };
-  // Máximo de impostores según jugadores: 5-6 → 1, 7-9 → 2, 10-12 → 3
-  Game.maxImps = function (n) { return Math.max(1, Math.min(3, Math.floor((n - 1) / 3))); };
+  // Máximo de impostores según jugadores: 5-6 → 1, 7-9 → 2, 10-12 → 3, 13-15 → 4, 16-20 → 5
+  Game.maxImps = function (n) { return Math.max(1, Math.min(5, Math.floor((n - 1) / 3))); };
   var G = Game.prototype;
 
   // ---------- Sala de espera ----------
@@ -164,7 +169,7 @@
     var n = parseInt(s.total, 10);
     if (n >= CFG.minTotal && n <= CFG.maxTotal) this.settings.total = n;
     var k = parseInt(s.impostors, 10);
-    if (k >= 1 && k <= 3) this.settings.impostors = k;
+    if (k >= 1 && k <= 5) this.settings.impostors = k;
     if (s.botLevel && Game.BOT[s.botLevel]) this.settings.botLevel = s.botLevel;
     if (s.map === 'nave') s.map = 'nave2';   // v44 (29-11): la Nave nueva es la definitiva; la vieja ya no sale en el menú (su código se queda)
     if (s.map && MAP.DEFS[s.map]) this.settings.map = s.map;
