@@ -20,6 +20,7 @@
     reactorTime: 45,
     splashTime: 2.5, discussTime: 30, voteTime: 35, ejectTime: 8, introTime: 6,
     tasksPerPlayer: 5, maxHumans: 12, maxTotal: 12, minTotal: 5,
+    humanImpWeight: 2,    // papeletas de cada persona en el sorteo de impostor (cada bot tiene 1)
     impStagger: 0.5,      // con 2 o más impostores, el segundo empieza con media espera de retraso
     afterMeetingCd: 0.6,  // tras una reunión, la espera para congelar empieza en este % (con 2 o más impostores, completa)
     botTakeover: 30 // segundos desconectado antes de que un bot mueva a ese jugador
@@ -196,7 +197,14 @@
     }
     var all = this.list();
     var nImp = Math.min(this.settings.impostors, Game.maxImps(all.length));
-    var imps = shuffle(all.slice()).slice(0, nImp).map(function (p) { return p.id; });
+    // Sorteo de impostores: las personas tienen el doble de papeletas que los bots (05-12: a la hija le gusta más ser impostor)
+    var bag = shuffle(all.slice()), imps = [];
+    while (imps.length < nImp && bag.length) {
+      var tot = 0; bag.forEach(function (p) { tot += p.bot ? 1 : CFG.humanImpWeight; });
+      var r = Math.random() * tot, k = 0;
+      for (; k < bag.length - 1; k++) { r -= bag[k].bot ? 1 : CFG.humanImpWeight; if (r < 0) break; }
+      imps.push(bag.splice(k, 1)[0].id);
+    }
     // Los bots llevan personajes distintos de los de las personas (y entre sí)
     var L = looks();
     if (L && L.LIST.ch && L.LIST.ch.length) {
