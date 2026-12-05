@@ -64,13 +64,13 @@
     { k: 'tasks',        vals: [3, 4, 5, 6, 7, 8],          def: 5,        fmt: 'n' },
     { k: 'meetings',     vals: [0, 1, 2, 3],                def: 1,        fmt: 'n' },
     { k: 'discussTime',  vals: [0, 15, 30, 45, 60, 90],     def: 30,       fmt: 's' },
-    { k: 'voteTime',     vals: [15, 30, 45, 60, 90, 120],   def: 30,       fmt: 's' },
+    { k: 'voteTime',     vals: [15, 30, 45, 60, 90, 120, 180], def: 60,     fmt: 's' },   // 05-12: 60 s por defecto (antes 30: se quedaba corto)
     { k: 'confirmEjects', vals: [true, false],              def: true,     fmt: 'yn' },
     { k: 'taskBar',      vals: ['always', 'meetings', 'never'], def: 'always', fmt: 'opt' },
     { k: 'anonVotes',    vals: [false, true],               def: false,    fmt: 'yn' }
   ];
   Game.defaultSettings = function () {
-    var s = { total: 8, impostors: 1, botLevel: 'easy', map: 'nave2', bal: 2 };
+    var s = { total: 8, impostors: 1, botLevel: 'easy', map: 'nave2', bal: 3 };
     Game.SETTINGS.forEach(function (d) { s[d.k] = d.def; });
     return s;
   };
@@ -165,7 +165,9 @@
     if (!s || this.phase !== 'lobby') return;
     var prevImps = this.settings.impostors;
     // Ajustes guardados de versiones anteriores: su «espera para congelar» era de antes del reequilibrio
-    var old = s.hasOwnProperty('total') && s.bal !== 2;
+    var old = s.hasOwnProperty('total') && (s.bal || 0) < 2;
+    // Ajustes guardados antes del 05-12: el tiempo de votación de 30 s era el de entonces por defecto → pasa a 60 s
+    if (s.hasOwnProperty('total') && (s.bal || 0) < 3 && s.voteTime === 30) { s = Object.assign({}, s); delete s.voteTime; }
     var n = parseInt(s.total, 10);
     if (n >= CFG.minTotal && n <= CFG.maxTotal) this.settings.total = n;
     var k = parseInt(s.impostors, 10);
@@ -178,7 +180,7 @@
     this.settings.impostors = Math.min(this.settings.impostors, Game.maxImps(Math.max(this.settings.total, this.humans().length)));
     // Al cambiar el número de impostores, la espera para congelar pasa a la recomendada (se puede retocar después)
     if (old || (this.settings.impostors !== prevImps && !s.hasOwnProperty('freezeCd'))) this.settings.freezeCd = Game.REC_FREEZE[this.settings.impostors] || 15;
-    this.settings.bal = 2;
+    this.settings.bal = 3;
   };
 
   // ---------- Empezar ----------

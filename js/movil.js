@@ -866,26 +866,29 @@
     var meAlive = !s.me.ghost;
     var discuss = s.sub === 'discuss';
     $('mDiscuss').classList.toggle('hidden', !discuss);
-    $('mVote').classList.toggle('hidden', discuss);
+    $('mVote').classList.remove('hidden');   // 05-12: la cuadrícula de jugadores se ve siempre (en la discusión, con quién está listo)
     if (discuss) {
       $('btnReady').classList.toggle('hidden', !meAlive || !!s.iReady);
       $('readyWait').classList.toggle('hidden', !s.iReady);
-      return;
     }
-    var key = JSON.stringify([s.players, s.myVote, I18N.lang]);
+    var key = JSON.stringify([s.sub, s.players, s.myVote, I18N.lang]);
     if (!changed('vote', key)) return;
-    $('voteTitle').textContent = !meAlive ? t('ph.cantVote') : (s.myVote ? t('ph.youVoted') : t('ph.voteNow'));
+    $('voteTitle').textContent = discuss ? '' : (!meAlive ? t('ph.cantVote') : (s.myVote ? t('ph.youVoted') : t('ph.voteNow')));
+    $('voteTitle').classList.toggle('hidden', discuss);
+    // Como en Among Us: todos a la vez en una sola pantalla, con su muñeco; pegatina de «Ha votado» (sin decir a quién) o «Listo»
     var list = $('voteList'); list.innerHTML = '';
-    var canVote = meAlive && !s.myVote;
+    var n = s.players.length;
+    list.className = 'votegrid ' + (n <= 8 ? 'g2' : n <= 12 ? 'g3' : 'g4');
+    var canVote = !discuss && meAlive && !s.myVote;
+    var av = n <= 8 ? 40 : n <= 12 ? 38 : 32;
     s.players.forEach(function (p) {
       var b = document.createElement('button');
-      if (!p.alive) b.className = 'dead';
-      if (s.myVote === p.id) b.classList.add('mine');
-      b.appendChild(DRAW.avatarCanvas(rcol(p.id), 44, { frozen: !p.alive, look: rlook(p.id) }));
-      var n = document.createElement('span'); n.style.flex = '1';
-      n.textContent = rname(p.id) + (p.id === pid ? ' ★' : '') + '  · ' + t('xp.short', { n: (s.roster[p.id] && s.roster[p.id].l) || 1 });
-      b.appendChild(n);
-      if (p.voted) { var v = document.createElement('span'); v.textContent = '✔'; v.style.color = '#30a46c'; b.appendChild(v); }
+      b.className = 'vcard' + (p.alive ? '' : ' dead') + (s.myVote === p.id ? ' mine' : '') + (p.id === pid ? ' me' : '');
+      b.appendChild(DRAW.avatarCanvas(rcol(p.id), av, { frozen: !p.alive, look: rlook(p.id) }));
+      var nm = document.createElement('span'); nm.className = 'vname'; nm.textContent = rname(p.id); b.appendChild(nm);
+      var tag = discuss ? (p.ready && p.alive ? t('ph.readyTag') : '') : (p.voted ? t('ph.votedTag') : '');
+      if (tag) { var v = document.createElement('span'); v.className = 'vtag' + (discuss ? ' ready' : ''); v.textContent = tag; b.appendChild(v); }
+      if (p.id === pid) { var me = document.createElement('span'); me.className = 'vme'; me.textContent = t('ph.youTag'); b.appendChild(me); }
       b.disabled = !canVote || !p.alive;
       b.onclick = function () { send({ t: 'vote', v: p.id }); };
       list.appendChild(b);
@@ -894,6 +897,7 @@
     sk.className = 'skip' + (s.myVote === 'skip' ? ' mine' : '');
     sk.textContent = t('ph.skip');
     sk.disabled = !canVote;
+    sk.classList.toggle('hidden', discuss);
     sk.onclick = function () { send({ t: 'vote', v: 'skip' }); };
     list.appendChild(sk);
   }
