@@ -1345,7 +1345,7 @@
     var o = MAP.round, yb = o.oct.y1 + o.W + R3.hullOff + 6;
     c.lineJoin = 'round';
     o.eng.forEach(function (x) {
-      c.save(); c.translate(x, yb);
+      c.save(); c.translate(x, yb); c.scale(MAP.engK || 1, MAP.engK || 1);   // 05-12: motores al tamaño del casco
       box(c, -32, -20, 64, 78, '#39406a', 12, { lw: 4 });
       for (var k = 0; k < 3; k++) { c.fillStyle = OUT; c.fillRect(-30, 16 + k * 14, 60, 3); c.fillStyle = '#5a66a0'; c.fillRect(-29, 17 + k * 14, 58, 1.5); }
       c.fillStyle = '#242a48'; c.beginPath(); c.moveTo(-26, 58); c.lineTo(-34, 80); c.lineTo(34, 80); c.lineTo(26, 58); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke();
@@ -1361,7 +1361,7 @@
     var o = MAP.round, yb = o.oct.y1 + o.W + R3.hullOff + 6;
     o.eng.forEach(function (x, k) {
       var f = 1 + 0.18 * Math.sin(t * 22 + k * 2);
-      c.save(); c.translate(x, yb);
+      c.save(); c.translate(x, yb); c.scale(MAP.engK || 1, MAP.engK || 1);
       var g = c.createLinearGradient(0, 80, 0, 80 + 110 * f);
       g.addColorStop(0, 'rgba(200,240,255,0.95)'); g.addColorStop(0.25, 'rgba(255,220,120,0.9)'); g.addColorStop(0.6, 'rgba(255,110,40,0.7)'); g.addColorStop(1, 'rgba(255,60,20,0)');
       c.fillStyle = g; c.beginPath(); c.moveTo(-30, 80); c.quadraticCurveTo(0, 80 + 140 * f, 30, 80); c.fill();
@@ -1433,13 +1433,13 @@
     });
   }
   function doorDraw(c, d) {
-    var a = d.ang * Math.PI / 180, o = MAP.round, x = d.x + d.w / 2, y = d.y + d.h / 2, W = o.W;   // centro del hueco
+    var a = d.ang * Math.PI / 180, o = MAP.round, x = d.x + d.w / 2, y = d.y + d.h / 2, W = o.W, H = d.hw || 30;   // centro del hueco; H: medio hueco (05-12: puertas al doble)
     c.save(); c.translate(x, y); c.rotate(a);
     // franja amarilla y negra en el suelo del hueco y marcos de metal a los lados
-    c.save(); c.beginPath(); c.rect(-30, -W / 2 - 4, 60, W + 8); c.clip();
-    for (var k = -40; k < 40; k += 10) { c.fillStyle = (k / 10) % 2 ? '#1c1c24' : '#f2c230'; c.beginPath(); c.moveTo(k, -W / 2 - 4); c.lineTo(k + 10, -W / 2 - 4); c.lineTo(k + 2, W / 2 + 4); c.lineTo(k - 8, W / 2 + 4); c.closePath(); c.fill(); }
+    c.save(); c.beginPath(); c.rect(-H, -W / 2 - 4, 2 * H, W + 8); c.clip();
+    for (var k = -H - 10; k < H + 10; k += 10) { c.fillStyle = (Math.round(k / 10) & 1) ? '#1c1c24' : '#f2c230'; c.beginPath(); c.moveTo(k, -W / 2 - 4); c.lineTo(k + 10, -W / 2 - 4); c.lineTo(k + 2, W / 2 + 4); c.lineTo(k - 8, W / 2 + 4); c.closePath(); c.fill(); }
     c.restore();
-    [-1, 1].forEach(function (s) { box(c, s * 30 - 5, -W / 2 - 6, 10, W + 12, '#8f9ab8', 3, { lw: 2 }); circ(c, s * 30, 0, 2, '#57e389'); });
+    [-1, 1].forEach(function (s) { box(c, s * H - 5, -W / 2 - 6, 10, W + 12, '#8f9ab8', 3, { lw: 2 }); circ(c, s * H, 0, 2, '#57e389'); });
     c.restore();
   }
   function bridgeGlass3(c) {   // tramos de cristal del Puente (arriba y en las dos diagonales), en la pared

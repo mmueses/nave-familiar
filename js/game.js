@@ -391,7 +391,7 @@
     if (p.busy || p.vent) return;
     var ix = p.input.x, iy = p.input.y;
     if (!ix && !iy) return;
-    var sp = CFG.speed * this.settings.speed;
+    var sp = CFG.speed * this.settings.speed * (MAP.speedK || 1);
     var nx = p.x + ix * sp * dt, ny = p.y + iy * sp * dt;
     // si por lo que sea ha quedado encima de un mueble, que pueda salir (sin contar los muebles)
     if (MAP.obstacles && MAP.obstacles.length && MAP.hitsProp(p.x, p.y)) {
@@ -956,7 +956,7 @@
 
     if (ai.path && ai.path.length) {
       var target = ai.path[0];
-      var step = CFG.speed * this.settings.speed * this.bp().speed * dt;
+      var step = CFG.speed * this.settings.speed * (MAP.speedK || 1) * this.bp().speed * dt;
       var d = Math.hypot(target.x - p.x, target.y - p.y);
       var ox = p.x, oy = p.y;
       if (d <= step) { p.x = target.x; p.y = target.y; ai.path.shift(); }

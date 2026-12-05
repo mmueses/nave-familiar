@@ -280,9 +280,15 @@
   var DEF_NAVE3 = (function () {
     // Nave octogonal (01-12, aprobada): paredes rectas (arriba, abajo, lados) y esquinas cortadas a 45°, como el juego que mandó el usuario.
     // Lo redondo va en el suelo y en los muebles: reactor redondo con un anillo de pasillo, cabina burbuja arriba.
-    var CX = 700, CY = 940, W = 18;
-    var OCT = { x0: 100, y0: 360, x1: 1300, y1: 1520, c: 180 };   // casco por dentro (las salas quedan a una pared de él)
-    var RB = 190, by = OCT.y0, yc = by - 30;                         // Puente en burbuja: círculo de radio RB, cortado por abajo en by
+    // 05-12: estructura al DOBLE (salas, pasillos, puertas, casco: G = 2). Muebles, máquinas y personajes del mismo tamaño que antes.
+    // Las medidas de abajo están escritas «a tamaño de antes» y se multiplican por G con g(); lo que es un objeto no se multiplica.
+    var G = 2;
+    function g(v) { return v * G; }
+    function gp(p) { return [p[0] * G, p[1] * G]; }
+    function gl(L) { return L.map(gp); }
+    var CX = g(700), CY = g(940), W = 18;
+    var OCT = { x0: g(100), y0: g(360), x1: g(1300), y1: g(1520), c: g(180) };   // casco por dentro (las salas quedan a una pared de él)
+    var RB = g(190), by = OCT.y0, yc = by - g(30);                                // Puente en burbuja: círculo de radio RB, cortado por abajo en by
     function rad(a) { return a * Math.PI / 180; }
     function P(r, a) { return [Math.round((CX + r * Math.sin(rad(a))) * 10) / 10, Math.round((CY - r * Math.cos(rad(a))) * 10) / 10]; }
     function band(r1, r2, a, h) {   // banda recta a lo largo del rayo a (de r1 a r2) desde el centro del reactor
@@ -302,18 +308,35 @@
     }
     function R4(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
     function ring(r1, r2) { return { shape: 'ring', cx: CX, cy: CY, r1: r1, r2: r2, x: CX - r2, y: CY - r2, w: 2 * r2, h: 2 * r2 }; }
-    var rooms = [], corridors = [], doors = [];
-    function room(id, pts, floor, lab) { var b = box(pts); rooms.push(poly(id, 'room.' + id, pts, floor, { lx: lab ? lab[0] : b.x + b.w / 2, ly: lab ? lab[1] : b.y + b.h - 18, mid: [b.x + b.w / 2, b.y + b.h / 2] })); }
+    var rooms = [], corridors = [], doors = [], OLD = {};
+    // room(): puntos «de antes»; guarda la caja de antes para recolocar cosas (en()) sin agrandarlas
+    function room(id, pts, floor, lab) {
+      OLD[id] = box(pts);
+      var np = gl(pts), b = box(np);
+      rooms.push(poly(id, 'room.' + id, np, floor, { lx: lab ? en(id, lab[0], lab[1])[0] : b.x + b.w / 2, ly: lab ? en(id, lab[0], lab[1])[1] : b.y + b.h - 18, mid: [b.x + b.w / 2, b.y + b.h / 2] }));
+    }
+    // en(): lleva un punto «de antes» de una sala a la sala grande. Lo que estaba cerca de una pared (menos de 80) sigue a la misma
+    // distancia de esa pared; lo de en medio se reparte en proporción. Así las cosas siguen pegadas a sus paredes y no crecen.
+    function en(id, x, y) {
+      var o = OLD[id];
+      function ax(v, a0, len) {
+        var d0 = v - a0, d1 = a0 + len - v;
+        if (d0 <= d1 && d0 < 80) return g(a0) + d0;
+        if (d1 < d0 && d1 < 80) return g(a0 + len) - d1;
+        return g(a0) + (v - a0) / len * g(len);
+      }
+      return [Math.round(ax(x, o.x, o.w)), Math.round(ax(y, o.y, o.h))];
+    }
     // Puente (burbuja)
-    var half = Math.acos(-30 / RB) * 180 / Math.PI, bpts = [];
-    for (var bk = 0; bk <= 48; bk++) { var ba = rad(-half + 2 * half * bk / 48); bpts.push([Math.round((CX + RB * Math.sin(ba)) * 10) / 10, Math.round((yc - RB * Math.cos(ba)) * 10) / 10]); }
-    rooms.push(poly('bridge', 'room.bridge', bpts, '#2f5560', { lx: CX + 100, ly: by - 40, mid: [CX, by - 60] }));
+    var half = Math.acos(-g(30) / RB) * 180 / Math.PI, bpts = [];
+    for (var bk = 0; bk <= 64; bk++) { var ba = rad(-half + 2 * half * bk / 64); bpts.push([Math.round((CX + RB * Math.sin(ba)) * 10) / 10, Math.round((yc - RB * Math.cos(ba)) * 10) / 10]); }
+    rooms.push(poly('bridge', 'room.bridge', bpts, '#2f5560', { lx: CX + 180, ly: by - 40, mid: [CX, by - 120] }));
     // Reactor
-    var core = []; for (var k = 0; k < 48; k++) core.push(P(96, k * 7.5));
-    rooms.push(poly('reactor', 'room.reactor', core, '#4a2f3a', { lx: CX, ly: CY + 80, mid: [CX, CY] }));
+    var core = []; for (var k = 0; k < 64; k++) core.push(P(g(96), k * 360 / 64));
+    rooms.push(poly('reactor', 'room.reactor', core, '#4a2f3a', { lx: CX, ly: CY + g(96) - 26, mid: [CX, CY] }));
     // Fila de arriba: Camarotes (esquina en diagonal), Comedor, Administración (esquina en diagonal)
     room('crew', [[287.5, 378], [470, 378], [470, 620], [118, 620], [118, 547.5]], '#4a4058', [330, 602]);
-    room('cafe', R4(488, 378, 912, 620), '#3b4a6b', [CX, 604]);
+    room('cafe', R4(488, 378, 912, 620), '#3b4a6b', [700, 604]);
     room('admin', [[930, 378], [1112.5, 378], [1282, 547.5], [1282, 620], [930, 620]], '#4a4a35', [1070, 602]);
     // Columnas de los lados (3 salas cada una)
     room('bath', R4(118, 728, 420, 857), '#3f5866'); room('lab', R4(118, 875, 420, 1005), '#3f5e57'); room('green', R4(118, 1023, 420, 1152), '#3d5a32');
@@ -324,28 +347,35 @@
     rooms[rooms.length - 1].name = 'room.cargo';   // solo hay una bodega
     room('engineR', [[1000, 1260], [1282, 1260], [1282, 1332.5], [1112.5, 1502], [1000, 1502]], '#4a3b5c', [1055, 1484]);
     // Pasillos: dos horizontales, dos verticales, anillo alrededor del reactor y sus uniones arriba y abajo
-    corridors.push(poly(null, null, R4(118, 638, 1282, 710)), poly(null, null, R4(118, 1170, 1282, 1242)));
-    corridors.push(poly(null, null, R4(438, 700, 510, 1180)), poly(null, null, R4(890, 700, 962, 1180)));
-    corridors.push(ring(114, 172));
-    corridors.push(poly(null, null, R4(CX - 35, 700, CX + 35, CY - 164)), poly(null, null, R4(CX - 35, CY + 164, CX + 35, 1180)));
-    // Puertas (huecos en las paredes; se pueden pisar). h: pared horizontal en y1..y2; v: pared vertical en x1..x2
-    function dh(x, y1, y2) { var o = poly(null, null, R4(x - 30, y1 - 8, x + 30, y2 + 8), null, { door: true, ang: 0 }); corridors.push(o); doors.push(o); }
-    function dv(y, x1, x2) { var o = poly(null, null, R4(x1 - 8, y - 30, x2 + 8, y + 30), null, { door: true, ang: 90 }); corridors.push(o); doors.push(o); }
-    function dr(a) { var o = poly(null, null, band(96 - 8, 114 + 8, a, 30), null, { door: true, ang: a }); corridors.push(o); doors.push(o); }
-    dh(CX, by, 378);                                   // Puente - Comedor
-    dh(320, 620, 638); dh(CX, 620, 638); dh(1080, 620, 638);   // fila de arriba al pasillo
+    function cor(x0, y0, x1, y1) { corridors.push(poly(null, null, gl(R4(x0, y0, x1, y1)))); }
+    cor(118, 638, 1282, 710); cor(118, 1170, 1282, 1242);
+    cor(438, 700, 510, 1180); cor(890, 700, 962, 1180);
+    corridors.push(ring(g(114), g(172)));
+    cor(665, 700, 735, 940 - 164); cor(665, 940 + 164, 735, 1180);
+    // Puertas (huecos en las paredes; se pueden pisar). h: pared horizontal en y1..y2; v: pared vertical en x1..x2. Medidas «de antes».
+    var DH = g(30);   // medio hueco de puerta
+    function dh(x, y1, y2) { var o = poly(null, null, R4(g(x) - DH, g(y1) - 8, g(x) + DH, g(y2) + 8), null, { door: true, ang: 0, hw: DH }); corridors.push(o); doors.push(o); }
+    function dv(y, x1, x2) { var o = poly(null, null, R4(g(x1) - 8, g(y) - DH, g(x2) + 8, g(y) + DH), null, { door: true, ang: 90, hw: DH }); corridors.push(o); doors.push(o); }
+    function dr(a) { var o = poly(null, null, band(g(96) - 8, g(114) + 8, a, DH), null, { door: true, ang: a, hw: DH }); corridors.push(o); doors.push(o); }
+    dh(700, 360, 378);                                 // Puente - Comedor
+    dh(320, 620, 638); dh(700, 620, 638); dh(1080, 620, 638);   // fila de arriba al pasillo
     dh(260, 1242, 1260); dh(554, 1242, 1260); dh(846, 1242, 1260); dh(1140, 1242, 1260);   // fila de abajo al pasillo
     [792, 940, 1087].forEach(function (y) { dv(y, 420, 438); dv(y, 962, 980); });           // columnas a los pasillos verticales
-    dv(CY, 510, CX - 172); dv(CY, CX + 172, 890);      // anillo a los pasillos verticales
+    dv(940, 510, 700 - 172); dv(940, 700 + 172, 890);  // anillo a los pasillos verticales
     dr(90); dr(270);                                   // reactor al anillo
-    // Tareas
-    function st(id, room, x, y, type, name, extra) { var o = { id: id, room: room, x: x, y: y, type: type, name: name }; for (var q in extra || {}) o[q] = extra[q]; return o; }
-    function sp(id, r, a, type, name) { var p = P(r, a); return st(id, 'reactor', p[0], p[1], type, name); }
+    // Tareas: st() con posición «de antes» dentro de su sala (en() la recoloca); stA() con posición ya definitiva
+    function stA(id, room, x, y, type, name, extra) { var o = { id: id, room: room, x: x, y: y, type: type, name: name }; for (var q in extra || {}) o[q] = extra[q]; return o; }
+    function st(id, room, x, y, type, name, extra) { var p = en(room, x, y); return stA(id, room, p[0], p[1], type, name, extra); }
+    function sp(id, r, a, type, name) { var p = P(r, a); return stA(id, 'reactor', p[0], p[1], type, name); }
+    // Comedor (05-12, grande): puerta del Puente arriba en el centro (x 1340–1460) y puerta al pasillo abajo en el centro.
+    // Pared de arriba en y 756. Izquierda de la puerta: papelera, expendedora y caja de cables; derecha: barra con taburetes.
+    // Mesa de reuniones en el centro (todos aparecen alrededor) y cuatro mesas con taburetes alrededor.
+    var CT = 756, CMY = 990;   // pared de arriba del Comedor y centro de la mesa de reuniones
     var stations = [
-      st('s6', 'bridge', CX, yc - RB + 112, 'maze', 'task.course', { tex: 'puente4-consola', tw: 160, dy: -6 }),
-      st('s7', 'bridge', CX - 140, yc - 22, 'memory', 'task.starPairs', { tex: 'puente4-lateral', tw: 54, dy: -4 }),
-      st('em', 'cafe', CX, 505, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
-      st('s1', 'cafe', 620, 440, 'wires', 'task.wires', { tex: 'nada', tw: 1, wall: true }),   // su caja es una pieza con volumen en la pared (cafe.units)
+      stA('s6', 'bridge', CX, yc - RB + 112, 'maze', 'task.course', { tex: 'puente4-consola', tw: 160, dy: -6 }),
+      stA('s7', 'bridge', CX - RB + 60, yc - 30, 'memory', 'task.starPairs', { tex: 'puente4-lateral', tw: 54, dy: -4 }),
+      stA('em', 'cafe', CX, CMY, 'emergency', 'task.emergency', { tex: 'comedor-reunion', tw: 88, dy: 15 }),
+      stA('s1', 'cafe', 1290, CT + 62, 'wires', 'task.wires', { tex: 'nada', tw: 1, wall: true }),   // su caja es una pieza con volumen en la pared (cafe.units)
       st('k1', 'crew', 430, 425, 'safe', 'task.locker'),
       st('adm', 'admin', 975, 425, 'admin', 'task.adminMap'), st('a1', 'admin', 1150, 560, 'card', 'task.card'),
       st('b1', 'bath', 200, 775, 'clean', 'task.mirror'),
@@ -358,31 +388,32 @@
       st('lt', 'electrical', 500, 1307, 'lights', 'task.lights'), st('e1', 'electrical', 620, 1307, 'wires', 'task.electricWires'),
       st('s10', 'cargo1', 780, 1307, 'safe', 'task.safe', { tex: 'almacen2-caja', tw: 22, dy: 0 }), st('s11', 'cargo1', 900, 1307, 'download', 'task.fuel'),
       st('s5', 'engineR', 1100, 1307, 'fill', 'task.fuelEngine'),
-      sp('rx', 62, 300, 'reactor', 'task.reactorFix'), sp('r1', 62, 60, 'simon', 'task.startReactor')
+      sp('rx', 100, 325, 'reactor', 'task.reactorFix'), sp('r1', 100, 35, 'simon', 'task.startReactor')   // arriba, para no estorbar a quien cruza el reactor de puerta a puerta
     ];
-    // Rejillas (5 redes de 3)
-    function vt(id, net, x, y) { return { id: id, net: net, x: x, y: y }; }
+    // Rejillas (5 redes de 3): vt() dentro de una sala (posición «de antes»), vg() en pasillos o anillo (todo × G)
+    function vt(id, net, room, x, y) { var p = en(room, x, y); return { id: id, net: net, x: p[0], y: p[1] }; }
+    function vg(id, net, x, y) { return { id: id, net: net, x: g(x), y: g(y) }; }
     var vents = [
-      vt('vK', 'A', 440, 530), vt('vBa', 'A', 140, 805), vt('vL', 'A', 140, 965),
-      vt('vG', 'B', 140, 1115), vt('vEL', 'B', 230, 1380), vt('vE', 'B', 640, 1455),
-      vt('vAd', 'C', 960, 530), vt('vS', 'C', 1260, 805), vt('vC', 'C', 512, 530),
-      vt('vAr', 'D', 1260, 1115), vt('vM', 'D', 1260, 965), vt('vC1', 'D', 760, 1455),
-      vt('vER', 'E', 1170, 1380), vt('vB', 'E', CX - 78, by - 40), vt('vR', 'E', CX + 100, CY + 100)
+      vt('vK', 'A', 'crew', 440, 530), vt('vBa', 'A', 'bath', 140, 805), vt('vL', 'A', 'lab', 140, 965),
+      vt('vG', 'B', 'green', 140, 1115), vt('vEL', 'B', 'engineL', 230, 1380), vt('vE', 'B', 'electrical', 640, 1455),
+      vt('vAd', 'C', 'admin', 960, 530), vt('vS', 'C', 'security', 1260, 805), { id: 'vC', net: 'C', x: 1010, y: 1060 },
+      vt('vAr', 'D', 'armory', 1260, 1115), vt('vM', 'D', 'medbay', 1260, 965), vt('vC1', 'D', 'cargo1', 760, 1455),
+      vt('vER', 'E', 'engineR', 1170, 1380), { id: 'vB', net: 'E', x: CX - 120, y: by - 46 }, vg('vR', 'E', 800, 1040)
     ];
-    var cameras = [{ id: 'c1', x: 300, y: 674, room: 'hall' }, { id: 'c2', x: 1100, y: 674, room: 'hall' }, { id: 'c3', x: 300, y: 1206, room: 'hall' },
-      { id: 'c4', x: 1100, y: 1206, room: 'hall' }, { id: 'c5', x: CX, y: CY - 143, room: 'hall' }, { id: 'c6', x: CX, y: CY, room: 'reactor' }];
-    // Red de caminos de los bots
+    var cameras = [{ id: 'c1', x: g(300), y: g(674), room: 'hall' }, { id: 'c2', x: g(1100), y: g(674), room: 'hall' }, { id: 'c3', x: g(300), y: g(1206), room: 'hall' },
+      { id: 'c4', x: g(1100), y: g(1206), room: 'hall' }, { id: 'c5', x: CX, y: CY - g(143), room: 'hall' }, { id: 'c6', x: CX, y: CY, room: 'reactor' }];
+    // Red de caminos de los bots (pasillos × G)
     var nodes = {}, edges = [];
     rooms.forEach(function (r) { nodes[r.id] = r.mid; });
-    nodes.cafe = [CX, 585];
-    function chain(ids, pts) { ids.forEach(function (id, i) { nodes[id] = pts[i]; if (i) edges.push([ids[i - 1], id]); }); }
-    chain(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], [[200, 674], [320, 674], [474, 674], [CX, 674], [926, 674], [1080, 674], [1200, 674]]);
-    chain(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'], [[200, 1206], [260, 1206], [474, 1206], [554, 1206], [CX, 1206], [846, 1206], [926, 1206], [1140, 1206], [1200, 1206]]);
+    nodes.cafe = [CX, 1150];
+    function chain(ids, pts) { ids.forEach(function (id, i) { nodes[id] = gp(pts[i]); if (i) edges.push([ids[i - 1], id]); }); }
+    chain(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], [[200, 674], [320, 674], [474, 674], [700, 674], [926, 674], [1080, 674], [1200, 674]]);
+    chain(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9'], [[200, 1206], [260, 1206], [474, 1206], [554, 1206], [700, 1206], [846, 1206], [926, 1206], [1140, 1206], [1200, 1206]]);
     chain(['a3', 'l1', 'l2', 'l3', 'b3'], [[474, 674], [474, 792], [474, 940], [474, 1087], [474, 1206]]);
     chain(['a5', 'r1', 'r2', 'r3', 'b7'], [[926, 674], [926, 792], [926, 940], [926, 1087], [926, 1206]]);
     var ga = [0, 45, 90, 135, 180, 225, 270, 315];
-    ga.forEach(function (a, i) { nodes['g' + a] = P(143, a); edges.push(['g' + a, 'g' + ga[(i + 1) % 8]]); });
-    nodes.cT = [CX, 410]; nodes.cL = [575, 470];
+    ga.forEach(function (a, i) { nodes['g' + a] = P(g(143), a); edges.push(['g' + a, 'g' + ga[(i + 1) % 8]]); });
+    nodes.cT = [CX, 820]; nodes.cL = [1250, 1060];
     edges.push(['a4', 'g0'], ['b5', 'g180'], ['l2', 'g270'], ['r2', 'g90'], ['reactor', 'g90'], ['reactor', 'g270'],
       ['bridge', 'cT'], ['cT', 'cL'], ['cL', 'cafe'], ['cafe', 'a4'], ['crew', 'a2'], ['admin', 'a6'],
       ['bath', 'l1'], ['lab', 'l2'], ['green', 'l3'], ['security', 'r1'], ['medbay', 'r2'], ['armory', 'r3'],
@@ -390,29 +421,30 @@
     var labels = {}; rooms.forEach(function (r) { labels[r.id] = [r.lx, r.ly]; });
     // Comedor: barra pegada a la pared de arriba a la derecha de la puerta del Puente, taburetes delante;
     // a la izquierda, expendedora y caja de cables como piezas con volumen (frente de Gemini, tapa en código)
-    var bar = []; for (var q = 0; q <= 10; q++) bar.push([760 + 140 * q / 10, 397]); for (q = 10; q >= 0; q--) bar.push([760 + 140 * q / 10, 419]);
-    var stools = [[785, 437], [830, 437], [875, 437]];
+    var BX = 1510, bar = []; for (var q = 0; q <= 10; q++) bar.push([BX + 140 * q / 10, CT + 19]); for (q = 10; q >= 0; q--) bar.push([BX + 140 * q / 10, CT + 41]);
+    var stools = [[BX + 25, CT + 59], [BX + 70, CT + 59], [BX + 115, CT + 59]];
     function unit(tex, x, y, a, w, d, h, e, top, side) {   // (x, y): centro del borde de atrás, en la pared; a: dirección de la pared (0 = pared de arriba)
       var t = [Math.cos(rad(a)), Math.sin(rad(a))], n = [-Math.sin(rad(a)), Math.cos(rad(a))];
       var bl = [x - t[0] * w / 2, y - t[1] * w / 2], br = [x + t[0] * w / 2, y + t[1] * w / 2];
       return { tex: tex, pts: [bl, br, [br[0] + n[0] * d, br[1] + n[1] * d], [bl[0] + n[0] * d, bl[1] + n[1] * d]], h: h, e: e || 0, top: top, side: side };
     }
-    var units = [unit('comedor2-maquina', 565, 397, 0, 30, 18, 48, 0, '#f08a3c', '#b9561c'), unit('comedor2-cables', 620, 397, 0, 17, 5, 24, 3, '#c9cdd8', '#8d93a8')];
+    var units = [unit('comedor2-maquina', 1235, CT + 19, 0, 30, 18, 48, 0, '#f08a3c', '#b9561c'), unit('comedor2-cables', 1290, CT + 19, 0, 17, 5, 24, 3, '#c9cdd8', '#8d93a8')];
     function oct(x, y, r) { var o = []; for (var i = 0; i < 8; i++) o.push([x + r * Math.cos(i * Math.PI / 4), y + r * 0.6 * Math.sin(i * Math.PI / 4)]); return o; }
     function pr(id, x, y, w) { return { id: id, x: x, y: y, w: w }; }
     return {
-      id: 'nave3', name: 'map.nave3', w: 1400, h: 1720, wallFace: 26, charScale: 1.25,
+      id: 'nave3', name: 'map.nave3', w: g(1400), h: g(1720), wallFace: 26, charScale: 1.25, speedK: 1.3, engK: G,
       props: [
-        { id: 'puente4-lateral-d', x: CX + 140, y: yc - 26, w: 54 },   // consola de la derecha (la de la izquierda en espejo)
-        { id: 'puente4-asiento', x: CX, y: yc - RB + 94, w: 28 },     // asiento del capitán, dentro de la consola curva
-        pr('comedor-papelera', 522, 410, 17), pr('comedor-mesa', 580, 585, 70), pr('comedor-mesa', 820, 585, 70),
-        pr('comedor-planta', 508, 455, 26), pr('comedor-planta', 892, 470, 26)
+        { id: 'puente4-lateral-d', x: CX + RB - 60, y: yc - 34, w: 54 },   // consola de la derecha (la de la izquierda en espejo)
+        { id: 'puente4-asiento', x: CX, y: yc - RB + 94, w: 28 },          // asiento del capitán, dentro de la consola curva
+        pr('comedor-papelera', 1192, CT + 32, 17),
+        pr('comedor-mesa', 1130, 905, 70), pr('comedor-mesa', 1670, 905, 70), pr('comedor-mesa', 1130, 1150, 70), pr('comedor-mesa', 1670, 1150, 70),
+        pr('comedor-planta', 998, CT + 50, 26), pr('comedor-planta', 1802, CT + 50, 26), pr('comedor-planta', 998, 1215, 26), pr('comedor-planta', 1802, 1215, 26)
       ],
-      round: { cx: CX, cy: CY, W: W, oct: OCT, bub: { cx: CX, cy: yc, r: RB }, eng: [500, 600, 700, 800, 900] }, doors: doors,
+      round: { cx: CX, cy: CY, W: W, oct: OCT, bub: { cx: CX, cy: yc, r: RB }, eng: [500, 600, 700, 800, 900].map(g) }, doors: doors,
       rooms: rooms, corridors: corridors, stations: stations, vents: vents, cameras: cameras, labels: labels,
-      spawn: { x: CX, y: 497, r: 76 }, nodes: nodes, edges: edges,
+      spawn: { x: CX, y: CMY - 8, r: 100 }, nodes: nodes, edges: edges,
       solids: [{ pts: bar }, { pts: units[0].pts }].concat(stools.map(function (s) { return { pts: oct(s[0], s[1] + 2, 10) }; })),
-      cafe: { bar: bar, h: 22, stools: stools, ring: [CX, 505], units: units }
+      cafe: { bar: bar, h: 22, stools: stools, ring: [CX, CMY], units: units }
     };
   })();
 
@@ -762,6 +794,8 @@
     if (MAP.id === d.id) return false;
     MAP.scale = SCALE[d.id] || 1;
     MAP.charScale = d.charScale || 1;
+    MAP.speedK = d.speedK || 1;   // 05-12: mapas más grandes se andan algo más rápido
+    MAP.engK = d.engK || 1;
     MAP.base = d;
     load(SCALED[d.id] || (SCALED[d.id] = scaleDef(d, MAP.scale)));
     GW = Math.ceil(MAP.w / CELL) + 2; GH = Math.ceil(MAP.h / CELL) + 2; GRID = null; PG = null;
