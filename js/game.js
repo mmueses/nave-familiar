@@ -799,12 +799,18 @@
       for (var k in hv) if (hv[k] > n) { top = k; n = hv[k]; }
       return top;
     }
+    // Cuánto arrastra un voto: 1 voto → 0,45; 2 → 0,7; 3 o más → 1 (varias personas de acuerdo pesan como una conversación)
+    function weight(id, filter) {
+      var n = 0; self.voters().forEach(function (o) { if (o.vote === id && o !== p && filter(o)) n++; });
+      return n >= 3 ? 1 : n === 2 ? 0.7 : 0.45;
+    }
     var claims = (this.meeting && this.meeting.claims) || {};
     if (p.role === 'imp') {
       var crew = candidates.filter(function (o) { return o.role !== 'imp'; });
       if (p.talkVote && self.players[p.talkVote] && !self.isGhost(self.players[p.talkVote]) && Math.random() < 0.8) return p.talkVote;
       var pile = topVote(function () { return true; });
-      if (pile && self.players[pile].role !== 'imp' && Math.random() < B.impFollow) return pile;
+      // 05-12: un solo voto no arrastra igual que varios (antes, jugando solo, los bots copiaban tu voto casi siempre)
+      if (pile && self.players[pile].role !== 'imp' && Math.random() < B.impFollow * weight(pile, function () { return true; })) return pile;
       if (this.settings.botLevel !== 'easy' && crew.length && Math.random() < 0.4) return pick(crew).id;
       return Math.random() < 0.6 || !crew.length ? 'skip' : pick(crew).id;
     }
@@ -815,11 +821,11 @@
     // si otro tripulante ha dicho «¡lo he visto!», le hacen caso
     var claimed = Object.keys(claims).filter(function (id) { var o = self.players[id]; return o && !self.isGhost(o) && id !== p.id; });
     if (claimed.length && Math.random() < B.follow + 0.25) return claimed.sort(function (a, b) { return claims[b] - claims[a]; })[0];
-    var hTop = topVote(function (o) { return !self.isBotNow(o); });
-    if (hTop && Math.random() < B.follow) return hTop;
+    var human = function (o) { return !self.isBotNow(o); };
+    var hTop = topVote(human);
+    if (hTop && Math.random() < B.follow * weight(hTop, human)) return hTop;
     var sus = Object.keys(p.suspects || {}).filter(function (id) { var o = self.players[id]; return o && !self.isGhost(o); });
     if (sus.length && Math.random() < B.suspect) return pick(sus);
-    if (hTop && Math.random() < 0.5) return hTop;
     // sin pistas: casi siempre saltan (los difíciles casi nunca votan al azar)
     var rand = { easy: 0.25, normal: 0.12, hard: 0.04 }[this.settings.botLevel] || 0.25;
     return Math.random() > rand || !candidates.length ? 'skip' : pick(candidates).id;
